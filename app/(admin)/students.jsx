@@ -1,0 +1,126 @@
+import { useEffect, useMemo, useState } from "react";
+import { Alert, ScrollView, Text, View } from "react-native";
+import { createStudent, getStudents, promoteSemester, updateStudent, updateStudentAccess } from "../../src/api/adminApi";
+import AppButton from "../../src/components/common/AppButton";
+import AppInput from "../../src/components/common/AppInput";
+import PickerField from "../../src/components/common/PickerField";
+import PortalHeader from "../../src/components/common/PortalHeader";
+import SectionHeader from "../../src/components/common/SectionHeader";
+import { useAppTheme } from "../../src/context/AppThemeContext";
+import { demoStudents } from "../../src/data/demoData";
+import { batchOptions, semesterOptions } from "../../src/utils/pickerOptions";
+
+export default function AdminStudents() {
+  const [students, setStudents] = useState(demoStudents);
+  const [search, setSearch] = useState("");
+  const [batch, setBatch] = useState("all");
+  const [selectedStudent, setSelectedStudent] = useState(null);
+  const [form, setForm] = useState({ name: "", studentId: "", email: "", phone: "", batch: "CSE-14", currentSemester: "1st Semester" });
+  const [loading, setLoading] = useState(false);
+  const { colors } = useAppTheme();
+
+  const filtered = useMemo(() => students.filter((student) => {
+    const matchesBatch = batch === "all" || student.batch === batch;
+    const text = `${student.name} ${student.studentId}`.toLowerCase();
+    return matchesBatch && text.includes(search.toLowerCase());
+  }), [batch, search, students]);
+
+  const loadStudents = () => getStudents({}).then((data) => setStudents(data.students || [])).catch(() => {});
+
+  useEffect(() => {
+    loadStudents();
+  }, []);
+
+  const resetForm = () => {
+    setSelectedStudent(null);
+    setForm({ name: "", studentId: "", email: "", phone: "", batch: "CSE-14", currentSemester: "1st Semester" });
+  };
+
+  const handleSave = async () => {
+    if (!form.name || !form.studentId || !form.email || !form.batch) {
+      Alert.alert("Student information required", "Name, student ID, email, and batch are required.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const semesterNumber = Number(form.currentSemester?.[0] || 1);
+      if (selectedStudent) {
+        await updateStudent(selectedStudent._id, { ...form, currentSemester: semesterNumber });
+      } else {
+        await createStudent({ ...form, currentSemester: semesterNumber });
+      }
+      resetForm();
+      loadStudents();
+      Alert.alert("Saved", "Student information has been saved.");
+    } catch (error) {
+      Alert.alert("Save failed", error.response?.data?.message || "Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAccess = async (student, resultUploadOpen, courseUploadOpen) => {
+    try {
+      await updateStudentAccess({ studentUserId: student.userId, resultUploadOpen, courseUploadOpen });
+      Alert.alert("Access updated", "Selected student upload permission has been updated.");
+    } catch (error) {
+      Alert.alert("Update failed", error.response?.data?.message || "Please try again.");
+    }
+  };
+
+  const handlePromote = async () => {
+    if (batch === "all") {
+      Alert.alert("Select batch", "Please select a specific batch before semester promotion.");
+      return;
+    }
+    try {
+      await promoteSemester({ batch });
+      loadStudents();
+      Alert.alert("Promoted", "Senior students will be marked as passed after completing 8th semester.");
+    } catch (error) {
+      Alert.alert("Promotion failed", error.response?.data?.message || "Please try again.");
+    }
+  };
+
+  return (
+    <View className={`flex-1 ${colors.background}`}>
+      <PortalHeader title="Modify Students" subtitle="Super Admin Portal" compact />
+      <ScrollView contentContainerClassName="px-4 pb-28 pt-4">
+        <AppInput label="Search" value={search} onChangeText={setSearch} placeholder="Search by name or student ID" />
+        <PickerField label="Batch" value={batch} onChange={setBatch} options={batchOptions} />
+        <AppButton title="Promote Selected Batch" onPress={handlePromote} variant="secondary" className="mb-5" />
+
+        <View className={`rounded-2xl p-6 ${colors.card}`} style={{ elevation: 3 }}>
+          <SectionHeader title={selectedStudent ? "Edit Student" : "Add Student"} />
+          <AppInput label="Name" value={form.name} onChangeText={(value) => setForm((current) => ({ ...current, name: value }))} placeholder="Student name" />
+          <AppInput label="Student ID" value={form.studentId} onChangeText={(value) => setForm((current) => ({ ...current, studentId: value }))} placeholder="0622220105101038" />
+          <AppInput label="Email" value={form.email} onChangeText={(value) => setForm((current) => ({ ...current, email: value }))} placeholder="student@kyau.edu.bd" keyboardType="email-address" />
+          <AppInput label="Phone" value={form.phone} onChangeText={(value) => setForm((current) => ({ ...current, phone: value }))} placeholder="01800000000" keyboardType="phone-pad" />
+          <PickerField label="Student Batch" value={form.batch} onChange={(value) => setForm((current) => ({ ...current, batch: value }))} options={batchOptions.filter((item) => item.value !== "all")} />
+          <PickerField label="Current Semester" value={form.currentSemester} onChange={(value) => setForm((current) => ({ ...current, currentSemester: value }))} options={semesterOptions} />
+          <View className="flex-row gap-3">
+            {selectedStudent ? <AppButton title="Cancel" onPress={resetForm} variant="light" className="flex-1" /> : null}
+            <AppButton title={selectedStudent ? "Update Student" : "Add Student"} onPress={handleSave} loading={loading} className="flex-1" />
+          </View>
+        </View>
+
+        <View className="mt-5">
+          <SectionHeader title={`${filtered.length} Students`} subtitle="Open result/course upload for a specific student when they make mistakes" />
+          {filtered.map((student) => (
+            <View key={student._id} className={`mb-3 rounded-2xl border p-4 ${colors.border} ${colors.card}`}>
+              <Text className={`text-base font-bold ${colors.text}`}>{student.name}</Text>
+              <Text className={`mt-1 text-sm ${colors.muted}`}>{student.studentId} • {student.batch}</Text>
+              <Text className={`mt-1 text-sm ${colors.muted}`}>{student.isPassed ? "Passed Student" : `${student.currentSemester || 1} Semester`}</Text>
+              <View className="mt-4 flex-row gap-2">
+                <AppButton title="Edit" onPress={() => { setSelectedStudent(student); setForm({ name: student.name || "", studentId: student.studentId || "", email: student.email || "", phone: student.phone || "", batch: student.batch || "CSE-14", currentSemester: semesterOptions[Math.max(0, Number(student.currentSemester || 1) - 1)]?.value || "1st Semester" }); }} variant="light" className="flex-1" />
+                <AppButton title="Result" onPress={() => handleAccess(student, true, false)} className="flex-1" />
+                <AppButton title="Course" onPress={() => handleAccess(student, false, true)} variant="secondary" className="flex-1" />
+              </View>
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+    </View>
+  );
+}

@@ -1,0 +1,54 @@
+import { Ionicons } from "@expo/vector-icons";
+import { Pressable, Text, TextInput, View } from "react-native";
+import { useAppTheme } from "../../context/AppThemeContext";
+
+export default function AppInput({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  secureTextEntry = false,
+  keyboardType = "default",
+  multiline = false,
+  icon,
+  rightIcon,
+  onRightIconPress,
+  autoFocus = false,
+}) {
+  const { colors, isDark } = useAppTheme();
+  const inputBackground = isDark ? "bg-slate-700" : "bg-slate-100";
+
+  return (
+    <View className="mb-4">
+      <Text className={`mb-2 text-sm font-semibold ${colors.muted}`} style={{ flexShrink: 1 }}>
+        {label}
+      </Text>
+      <View className={`flex-row items-center rounded-xl border px-4 ${colors.border} ${inputBackground} ${multiline ? "items-start py-3" : "min-h-12 py-2"}`}>
+        {icon ? <Ionicons name={icon} size={18} color={isDark ? "#cbd5e1" : "#475569"} /> : null}
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          secureTextEntry={secureTextEntry}
+          keyboardType={keyboardType}
+          multiline={multiline}
+          autoFocus={autoFocus}
+          cursorColor="#0f766e"
+          textAlignVertical={multiline ? "top" : "center"}
+          className={`flex-1 ${colors.text} ${icon ? "ml-3" : ""} ${multiline ? "min-h-24" : ""}`}
+          style={{ minWidth: 0 }}
+          placeholderTextColor={isDark ? "#94a3b8" : "#64748b"}
+        />
+        {rightIcon ? (
+          <Pressable
+            onPress={onRightIconPress}
+            className="ml-3 h-9 w-9 items-center justify-center rounded-full"
+            accessibilityRole="button"
+        >
+            <Ionicons name={rightIcon} size={20} color={isDark ? "#cbd5e1" : "#475569"} />
+          </Pressable>
+        ) : null}
+      </View>
+    </View>
+  );
+}

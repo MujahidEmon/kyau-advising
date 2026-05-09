@@ -1,0 +1,346 @@
+const { ObjectId } = require("mongodb");
+const { getDB } = require("../config/db");
+const { hashPassword } = require("../utils/passwordUtils");
+
+const createFaculty = async (req, res) => {
+  const { name, facultyId, email, phone, photo } = req.body;
+
+  if (!name || !facultyId || !email) {
+    return res.status(400).json({ message: "Name, faculty ID, and email are required" });
+  }
+
+  const db = getDB();
+  const exists = await db.collection("users").findOne({ $or: [{ facultyId }, { email: email.toLowerCase() }] });
+
+  if (exists) {
+    return res.status(409).json({ message: "Faculty already exists" });
+  }
+
+  const user = {
+    name,
+    facultyId,
+    email: email.toLowerCase(),
+    phone,
+    photo,
+    role: "faculty",
+    password: await hashPassword(process.env.FACULTY_STATIC_PASSWORD || "faculty123"),
+    mustChangePassword: true,
+    isActive: true,
+    createdAt: new Date(),
+  };
+
+  const result = await db.collection("users").insertOne(user);
+  await db.collection("faculties").insertOne({ userId: result.insertedId, name, facultyId, email, phone, photo });
+
+  res.status(201).json({ message: "Faculty created with static password", facultyId });
+};
+
+const createStudent = async (req, res) => {
+  const { name, studentId, email, phone, guardianPhone, batch, bloodGroup, currentSemester } = req.body;
+
+  if (!name || !studentId || !email || !batch) {
+    return res.status(400).json({ message: "Name, student ID, email, and batch are required" });
+  }
+
+  const db = getDB();
+  const exists = await db.collection("users").findOne({ $or: [{ studentId }, { email: email.toLowerCase() }] });
+
+  if (exists) {
+    return res.status(409).json({ message: "Student already exists" });
+  }
+
+  const user = {
+    name,
+    studentId,
+    email: email.toLowerCase(),
+    role: "student",
+    password: await hashPassword(process.env.STUDENT_STATIC_PASSWORD || "student123"),
+    mustChangePassword: true,
+    isActive: true,
+    createdAt: new Date(),
+  };
+
+  const result = await db.collection("users").insertOne(user);
+  await db.collection("students").insertOne({
+    userId: result.insertedId,
+    name,
+    studentId,
+    email: email.toLowerCase(),
+    phone,
+    guardianPhone,
+    batch,
+    bloodGroup,
+    currentSemester: Number(currentSemester || 1),
+    creditsEarned: 0,
+    createdAt: new Date(),
+  });
+
+  res.status(201).json({ message: "Student created with static password", studentId });
+};
+
+const getFaculties = async (req, res) => {
+  const db = getDB();
+  const faculties = await db.collection("users").find({ role: "faculty" }, { projection: { password: 0 } }).toArray();
+  res.json({ faculties });
+};
+
+const getStudents = async (req, res) => {
+  const { search = "", batch = "" } = req.query;
+  const db = getDB();
+  const filter = {};
+
+  if (batch && batch !== "all") filter.batch = batch;
+  if (search) {
+    filter.$or = [
+      { name: { $regex: search, $options: "i" } },
+      { studentId: { $regex: search, $options: "i" } },
+    ];
+  }
+
+  const students = await db.collection("students").find(filter).sort({ batch: 1, studentId: 1 }).toArray();
+  res.json({ students });
+};
+
+const assignAdvisor = async (req, res) => {
+  const { facultyUserId, batch, studentUserIds = [] } = req.body;
+
+  if (!facultyUserId || (!batch && !studentUserIds.length)) {
+    return res.status(400).json({ message: "Faculty and batch or selected students are required" });
+  }
+
+  const db = getDB();
+
+  if (studentUserIds.length) {
+    const facultyObjectId = new ObjectId(facultyUserId);
+    const docs = studentUserIds.map((id) => ({
+      updateOne: {
+        filter: { studentUserId: new ObjectId(id) },
+        update: {
+          $set: {
+            studentUserId: new ObjectId(id),
+            facultyUserId: facultyObjectId,
+            updatedBy: req.user._id,
+            updatedAt: new Date(),
+          },
+          $setOnInsert: { createdAt: new Date() },
+        },
+        upsert: true,
+      },
+    }));
+
+    await db.collection("studentAdvisorAssignments").bulkWrite(docs);
+    return res.json({ message: "Selected students assigned successfully" });
+  }
+
+  await db.collection("advisorAssignments").updateOne(
+    { batch },
+    {
+      $set: {
+        facultyUserId: new ObjectId(facultyUserId),
+        batch,
+        updatedBy: req.user._id,
+        updatedAt: new Date(),
+      },
+      $setOnInsert: { createdAt: new Date() },
+    },
+    { upsert: true }
+  );
+
+  res.json({ message: "Advisor assigned successfully" });
+};
+
+const publishAdminNotice = async (req, res) => {
+  const { title, message, audience = "faculty", batch = "all" } = req.body;
+
+  if (!title || !message) {
+    return res.status(400).json({ message: "Notice title and message are required" });
+  }
+
+  const db = getDB();
+  const notice = {
+    title,
+    message,
+    audience,
+    batch: audience === "students" ? batch : "all",
+    label: "Important",
+    adminUserId: req.user._id,
+    createdAt: new Date(),
+  };
+
+  await db.collection("notices").insertOne(notice);
+  res.status(201).json({ message: "Important notice published", notice });
+};
+
+const updateResultWindow = async (req, res) => {
+  const { isOpen, startDate, endDate } = req.body;
+  const db = getDB();
+
+  await db.collection("settings").updateOne(
+    { key: "resultUploadWindow" },
+    {
+      $set: {
+        key: "resultUploadWindow",
+        isOpen: Boolean(isOpen),
+        startDate: startDate ? new Date(startDate) : null,
+        endDate: endDate ? new Date(endDate) : null,
+        updatedBy: req.user._id,
+        updatedAt: new Date(),
+      },
+    },
+    { upsert: true }
+  );
+
+  res.json({ message: `Result upload window ${isOpen ? "opened" : "closed"}` });
+};
+
+const updateCourseWindow = async (req, res) => {
+  const { isOpen, totalCredits } = req.body;
+  const db = getDB();
+
+  await db.collection("settings").updateOne(
+    { key: "courseUploadWindow" },
+    {
+      $set: {
+        key: "courseUploadWindow",
+        isOpen: Boolean(isOpen),
+        totalCredits: Number(totalCredits || 150),
+        updatedBy: req.user._id,
+        updatedAt: new Date(),
+      },
+    },
+    { upsert: true }
+  );
+
+  res.json({ message: `Course upload window ${isOpen ? "opened" : "closed"}` });
+};
+
+const updateStudentAccess = async (req, res) => {
+  const { studentUserId, resultUploadOpen, courseUploadOpen } = req.body;
+
+  if (!studentUserId) {
+    return res.status(400).json({ message: "Student is required" });
+  }
+
+  const db = getDB();
+  await db.collection("studentAccess").updateOne(
+    { studentUserId: new ObjectId(studentUserId) },
+    {
+      $set: {
+        studentUserId: new ObjectId(studentUserId),
+        resultUploadOpen: Boolean(resultUploadOpen),
+        courseUploadOpen: Boolean(courseUploadOpen),
+        updatedBy: req.user._id,
+        updatedAt: new Date(),
+      },
+      $setOnInsert: { createdAt: new Date() },
+    },
+    { upsert: true }
+  );
+
+  res.json({ message: "Student upload access updated" });
+};
+
+const updateFaculty = async (req, res) => {
+  const allowed = ["name", "email", "phone", "photo"];
+  const updates = {};
+  allowed.forEach((field) => {
+    if (req.body[field] !== undefined) updates[field] = req.body[field];
+  });
+
+  if (updates.email) updates.email = updates.email.toLowerCase();
+
+  const db = getDB();
+  await db.collection("users").updateOne({ _id: new ObjectId(req.params.id), role: "faculty" }, { $set: { ...updates, updatedAt: new Date() } });
+  await db.collection("faculties").updateOne({ userId: new ObjectId(req.params.id) }, { $set: { ...updates, updatedAt: new Date() } });
+  res.json({ message: "Faculty updated successfully" });
+};
+
+const removeFaculty = async (req, res) => {
+  const db = getDB();
+  await db.collection("users").updateOne({ _id: new ObjectId(req.params.id), role: "faculty" }, { $set: { isActive: false, updatedAt: new Date() } });
+  res.json({ message: "Faculty removed successfully" });
+};
+
+const updateStudent = async (req, res) => {
+  const allowed = ["name", "email", "phone", "batch", "currentSemester", "isPassed"];
+  const updates = {};
+  allowed.forEach((field) => {
+    if (req.body[field] !== undefined) updates[field] = field === "currentSemester" ? Number(req.body[field]) : req.body[field];
+  });
+  if (updates.email) updates.email = updates.email.toLowerCase();
+
+  const db = getDB();
+  await db.collection("students").updateOne({ _id: new ObjectId(req.params.id) }, { $set: { ...updates, updatedAt: new Date() } });
+  if (updates.name || updates.email) {
+    const student = await db.collection("students").findOne({ _id: new ObjectId(req.params.id) });
+    await db.collection("users").updateOne({ _id: student.userId }, { $set: { name: updates.name || student.name, email: updates.email || student.email, updatedAt: new Date() } });
+  }
+  res.json({ message: "Student updated successfully" });
+};
+
+const getPasswordResetRequests = async (req, res) => {
+  const db = getDB();
+  const requests = await db
+    .collection("passwordResetRequests")
+    .find({ role: "faculty", status: "pending" })
+    .sort({ createdAt: -1 })
+    .toArray();
+
+  res.json({ requests });
+};
+
+const approvePasswordResetRequest = async (req, res) => {
+  const db = getDB();
+  const result = await db.collection("passwordResetRequests").updateOne(
+    { _id: new ObjectId(req.params.id), role: "faculty", status: "pending" },
+    { $set: { status: "approved", approvedBy: req.user._id, approvedAt: new Date() } }
+  );
+
+  if (!result.matchedCount) {
+    return res.status(404).json({ message: "Reset request not found" });
+  }
+
+  res.json({ message: "Faculty member can now reset password from login screen" });
+};
+
+const promoteSemester = async (req, res) => {
+  const { batch } = req.body;
+
+  if (!batch) {
+    return res.status(400).json({ message: "Batch is required" });
+  }
+
+  const db = getDB();
+  await db.collection("students").updateMany(
+    { batch },
+    [
+      {
+        $set: {
+          currentSemester: { $add: ["$currentSemester", 1] },
+          isPassed: { $gte: [{ $add: ["$currentSemester", 1] }, 8] },
+          updatedAt: new Date(),
+        },
+      },
+    ]
+  );
+
+  res.json({ message: "Semester promoted successfully" });
+};
+
+module.exports = {
+  createFaculty,
+  createStudent,
+  getFaculties,
+  getStudents,
+  assignAdvisor,
+  publishAdminNotice,
+  updateResultWindow,
+  updateCourseWindow,
+  updateStudentAccess,
+  updateFaculty,
+  removeFaculty,
+  updateStudent,
+  getPasswordResetRequests,
+  approvePasswordResetRequest,
+  promoteSemester,
+};

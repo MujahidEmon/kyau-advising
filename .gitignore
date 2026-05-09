@@ -8,6 +8,8 @@ node_modules/
 dist/
 web-build/
 expo-env.d.ts
+nativewind-env.d.ts
+tsconfig.json
 
 # Native
 .kotlin/
@@ -31,6 +33,10 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
+.env.*
+backend/.env
+backend/.env.*
 .env*.local
 
 # typescript

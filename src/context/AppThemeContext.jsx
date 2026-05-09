@@ -1,0 +1,67 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+
+const AppThemeContext = createContext(null);
+const themeKey = "kyau_theme";
+
+export function AppThemeProvider({ children }) {
+  const [theme, setTheme] = useState("light");
+
+  useEffect(() => {
+    const loadTheme = async () => {
+      const savedTheme = await AsyncStorage.getItem(themeKey);
+      if (savedTheme === "dark" || savedTheme === "light") {
+        setTheme(savedTheme);
+      }
+    };
+
+    loadTheme();
+  }, []);
+
+  const toggleTheme = useCallback(async () => {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    setTheme(nextTheme);
+    await AsyncStorage.setItem(themeKey, nextTheme);
+  }, [theme]);
+
+  const value = useMemo(
+    () => ({
+      theme,
+      isDark: theme === "dark",
+      colors:
+        theme === "dark"
+          ? {
+              background: "bg-slate-900",
+              card: "bg-slate-800",
+              softCard: "bg-slate-700",
+              text: "text-white",
+              muted: "text-slate-300",
+              border: "border-slate-700",
+              header: "bg-slate-950",
+            }
+          : {
+              background: "bg-slate-100",
+              card: "bg-white",
+              softCard: "bg-slate-50",
+              text: "text-slate-950",
+              muted: "text-slate-600",
+              border: "border-slate-200",
+              header: "bg-teal-800",
+            },
+      toggleTheme,
+    }),
+    [theme, toggleTheme]
+  );
+
+  return <AppThemeContext.Provider value={value}>{children}</AppThemeContext.Provider>;
+}
+
+export const useAppTheme = () => {
+  const context = useContext(AppThemeContext);
+
+  if (!context) {
+    throw new Error("useAppTheme must be used inside AppThemeProvider");
+  }
+
+  return context;
+};
