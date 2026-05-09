@@ -16,14 +16,23 @@ export default function AppInput({
   autoFocus = false,
 }) {
   const { colors, isDark } = useAppTheme();
-  const inputBackground = isDark ? "bg-slate-700" : "bg-slate-100";
+  const inputBackground = isDark ? "bg-slate-800/80" : "bg-slate-100";
 
   return (
     <View className="mb-4">
-      <Text className={`mb-2 text-sm font-semibold ${colors.muted}`} style={{ flexShrink: 1 }}>
+      <Text className={`mb-2 text-sm font-bold ${colors.muted}`} style={{ flexShrink: 1, fontFamily: "Lato_700Bold" }}>
         {label}
       </Text>
-      <View className={`flex-row items-center rounded-xl border px-4 ${colors.border} ${inputBackground} ${multiline ? "items-start py-3" : "min-h-12 py-2"}`}>
+      <View
+        className={`flex-row items-center rounded-2xl border px-4 ${colors.border} ${inputBackground} ${multiline ? "items-start py-3" : "min-h-12 py-2"}`}
+        style={{
+          shadowColor: "#0f172a",
+          shadowOpacity: isDark ? 0.16 : 0.06,
+          shadowRadius: 12,
+          shadowOffset: { width: 0, height: 5 },
+          elevation: 1,
+        }}
+      >
         {icon ? <Ionicons name={icon} size={18} color={isDark ? "#cbd5e1" : "#475569"} /> : null}
         <TextInput
           value={value}
@@ -36,7 +45,7 @@ export default function AppInput({
           cursorColor="#0f766e"
           textAlignVertical={multiline ? "top" : "center"}
           className={`flex-1 ${colors.text} ${icon ? "ml-3" : ""} ${multiline ? "min-h-24" : ""}`}
-          style={{ minWidth: 0 }}
+          style={{ minWidth: 0, fontFamily: "Lato_400Regular" }}
           placeholderTextColor={isDark ? "#94a3b8" : "#64748b"}
         />
         {rightIcon ? (

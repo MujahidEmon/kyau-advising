@@ -1,14 +1,15 @@
-import { ActivityIndicator, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { useAppTheme } from "../../context/AppThemeContext";
+import { SkeletonCard } from "./Skeleton";
 
 export default function StateMessage({ loading, error, empty, message }) {
   const { colors } = useAppTheme();
 
   if (loading) {
     return (
-      <View className={`rounded-lg p-6 ${colors.card}`}>
-        <ActivityIndicator color="#0f766e" />
-        <Text className={`mt-3 text-center text-sm ${colors.muted}`}>Loading information...</Text>
+      <View>
+        <SkeletonCard lines={3} avatar />
+        <SkeletonCard lines={2} />
       </View>
     );
   }

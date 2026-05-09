@@ -4,6 +4,7 @@ import { getAssignedStudents } from "../../src/api/facultyApi";
 import AppInput from "../../src/components/common/AppInput";
 import PortalHeader from "../../src/components/common/PortalHeader";
 import SectionHeader from "../../src/components/common/SectionHeader";
+import { SkeletonCard } from "../../src/components/common/Skeleton";
 import StudentCard from "../../src/components/cards/StudentCard";
 import { useAppTheme } from "../../src/context/AppThemeContext";
 import { demoStudents } from "../../src/data/demoData";
@@ -12,6 +13,7 @@ export default function FacultyStudents() {
   const [students, setStudents] = useState(demoStudents);
   const [search, setSearch] = useState("");
   const [batch, setBatch] = useState("all");
+  const [loading, setLoading] = useState(true);
   const { colors, isDark } = useAppTheme();
 
   const batches = useMemo(() => ["all", ...new Set(students.map((student) => student.batch))], [students]);
@@ -19,7 +21,8 @@ export default function FacultyStudents() {
   useEffect(() => {
     getAssignedStudents({})
       .then((data) => setStudents(data.students || []))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
   const filteredStudents = useMemo(() => students.filter((student) => {
@@ -63,9 +66,16 @@ export default function FacultyStudents() {
         </ScrollView>
 
         <SectionHeader title={`${filteredStudents.length} Students`} />
+        {loading ? (
+          <View className="mt-3">
+            <SkeletonCard lines={3} avatar />
+            <SkeletonCard lines={3} avatar />
+            <SkeletonCard lines={3} avatar />
+          </View>
+        ) : null}
           </>
         }
-        renderItem={({ item }) => <StudentCard student={item} />}
+        renderItem={({ item }) => (loading ? null : <StudentCard student={item} />)}
       />
     </View>
   );

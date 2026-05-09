@@ -1,5 +1,6 @@
 const { ObjectId } = require("mongodb");
 const { getDB } = require("../config/db");
+const { sendPushToUsers } = require("../services/pushNotificationService");
 
 const requestMeeting = async (req, res) => {
   const { reason, requestedAt } = req.body;
@@ -30,6 +31,12 @@ const requestMeeting = async (req, res) => {
   };
 
   await db.collection("meetingRequests").insertOne(meeting);
+  await sendPushToUsers({
+    userIds: [assignment.facultyUserId],
+    title: "New meeting request",
+    body: `${student.name} requested an advising meeting.`,
+    data: { type: "meeting_request" },
+  });
   res.status(201).json({ message: "Meeting request sent", meeting });
 };
 
@@ -56,6 +63,15 @@ const updateMeetingStatus = async (req, res) => {
   }
 
   const db = getDB();
+  const meeting = await db.collection("meetingRequests").findOne({
+    _id: new ObjectId(req.params.id),
+    facultyUserId: req.user._id,
+  });
+
+  if (!meeting) {
+    return res.status(404).json({ message: "Meeting request not found" });
+  }
+
   const result = await db.collection("meetingRequests").updateOne(
     { _id: new ObjectId(req.params.id), facultyUserId: req.user._id },
     {
@@ -68,9 +84,14 @@ const updateMeetingStatus = async (req, res) => {
     }
   );
 
-  if (!result.matchedCount) {
-    return res.status(404).json({ message: "Meeting request not found" });
-  }
+  if (!result.matchedCount) return res.status(404).json({ message: "Meeting request not found" });
+
+  await sendPushToUsers({
+    userIds: [meeting.studentUserId],
+    title: status === "approved" ? "Meeting approved" : "Meeting updated",
+    body: status === "approved" ? `Your advisor approved ${meetingTime}.` : "Your advisor responded to your meeting request.",
+    data: { type: "meeting_status", status },
+  });
 
   res.json({ message: `Meeting ${status}` });
 };

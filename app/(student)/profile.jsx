@@ -8,26 +8,12 @@ import AppInput from "../../src/components/common/AppInput";
 import AvatarBadge from "../../src/components/common/AvatarBadge";
 import PortalHeader from "../../src/components/common/PortalHeader";
 import SectionHeader from "../../src/components/common/SectionHeader";
+import { ScreenSkeleton } from "../../src/components/common/Skeleton";
+import ProfileInfoTile from "../../src/components/profile/ProfileInfoTile";
 import { useAuth } from "../../src/context/AuthContext";
 import { demoStudents } from "../../src/data/demoData";
 import { getStudentHome, getStudentProfile, updateStudentProfile } from "../../src/api/studentApi";
 import { useAppTheme } from "../../src/context/AppThemeContext";
-
-function InfoTile({ icon, label, value, textClass, mutedClass, color = "#ccfbf1", iconColor = "#0f766e" }) {
-  return (
-    <View className="mb-5 flex-row items-start">
-      <View className="mr-3 h-10 w-10 items-center justify-center rounded-full" style={{ backgroundColor: color }}>
-        <Ionicons name={icon} size={20} color={iconColor} />
-      </View>
-      <View className="flex-1" style={{ minWidth: 0 }}>
-        <Text className={`text-xs ${mutedClass}`}>{label}</Text>
-        <Text className={`text-sm font-bold leading-5 ${textClass}`} style={{ flexShrink: 1 }}>
-          {value || "Not added"}
-        </Text>
-      </View>
-    </View>
-  );
-}
 
 export default function StudentProfile() {
   const { user, logout } = useAuth();
@@ -40,11 +26,13 @@ export default function StudentProfile() {
   const [form, setForm] = useState(profile);
   const [advisor, setAdvisor] = useState(null);
   const [editing, setEditing] = useState(false);
+  const [pageLoading, setPageLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    getStudentProfile()
-      .then((data) => {
+    Promise.all([
+      getStudentProfile()
+        .then((data) => {
         const nextProfile = {
           ...demoStudents[0],
           name: user?.name || demoStudents[0].name,
@@ -54,11 +42,11 @@ export default function StudentProfile() {
         setProfile(nextProfile);
         setForm(nextProfile);
       })
-      .catch(() => { });
-
-    getStudentHome()
-      .then((data) => setAdvisor(data.advisor))
-      .catch(() => {});
+        .catch(() => {}),
+      getStudentHome()
+        .then((data) => setAdvisor(data.advisor))
+        .catch(() => {}),
+    ]).finally(() => setPageLoading(false));
   }, [user?.name, user?.studentId]);
 
   const updateForm = (field, value) => {
@@ -144,6 +132,9 @@ export default function StudentProfile() {
     <View className={`flex-1 ${colors.background}`}>
       <PortalHeader compact />
       <ScrollView contentContainerClassName="px-3 pb-28 pt-0">
+        {pageLoading ? <ScreenSkeleton cards={5} /> : null}
+        {!pageLoading ? (
+        <>
         {/* <View className="flex-row gap-3"> */}
         {/* <View className={`w-32 items-center rounded-2xl px-3 py-6 ${colors.card}`} style={{ elevation: 2 }}>
             {profile.photo ? (
@@ -205,14 +196,14 @@ export default function StudentProfile() {
             </View>
           ) : (
             <View>
-              <InfoTile icon="mail-outline" label="Email" value={profile.email} textClass={colors.text} mutedClass={colors.muted} />
-              <InfoTile icon="call-outline" label="Phone" value={profile.phone} textClass={colors.text} mutedClass={colors.muted} />
-              <InfoTile icon="people-outline" label="Guardian Number" value={profile.guardianPhone} textClass={colors.text} mutedClass={colors.muted} color="#f3e8ff" iconColor="#9333ea" />
-              <InfoTile icon="water-outline" label="Blood Group" value={profile.bloodGroup} textClass={colors.text} mutedClass={colors.muted} color="#ffe4e6" iconColor="#e11d48" />
-              <InfoTile icon="school-outline" label="Department" value="Computer Science & Engineering" textClass={colors.text} mutedClass={colors.muted} color="#cffafe" iconColor="#0891b2" />
-              <InfoTile icon="book-outline" label="Batch" value={profile.batch || "Spring 2021"} textClass={colors.text} mutedClass={colors.muted} color="#ffedd5" iconColor="#f97316" />
-              <InfoTile icon="people-outline" label="Current Semester" value={`${profile.currentSemester || "8th"} Semester`} textClass={colors.text} mutedClass={colors.muted} color="#f3e8ff" iconColor="#9333ea" />
-              <InfoTile icon="school-outline" label="CGPA" value="3.67" textClass={colors.text} mutedClass={colors.muted} color="#ffe4e6" iconColor="#e11d48" />
+              <ProfileInfoTile icon="mail-outline" label="Email" value={profile.email} textClass={colors.text} mutedClass={colors.muted} />
+              <ProfileInfoTile icon="call-outline" label="Phone" value={profile.phone} textClass={colors.text} mutedClass={colors.muted} />
+              <ProfileInfoTile icon="people-outline" label="Guardian Number" value={profile.guardianPhone} textClass={colors.text} mutedClass={colors.muted} color="#f3e8ff" iconColor="#9333ea" />
+              <ProfileInfoTile icon="water-outline" label="Blood Group" value={profile.bloodGroup} textClass={colors.text} mutedClass={colors.muted} color="#ffe4e6" iconColor="#e11d48" />
+              <ProfileInfoTile icon="school-outline" label="Department" value="Computer Science & Engineering" textClass={colors.text} mutedClass={colors.muted} color="#cffafe" iconColor="#0891b2" />
+              <ProfileInfoTile icon="book-outline" label="Batch" value={profile.batch || "Spring 2021"} textClass={colors.text} mutedClass={colors.muted} color="#ffedd5" iconColor="#f97316" />
+              <ProfileInfoTile icon="people-outline" label="Current Semester" value={`${profile.currentSemester || "8th"} Semester`} textClass={colors.text} mutedClass={colors.muted} color="#f3e8ff" iconColor="#9333ea" />
+              <ProfileInfoTile icon="school-outline" label="CGPA" value="3.67" textClass={colors.text} mutedClass={colors.muted} color="#ffe4e6" iconColor="#e11d48" />
             </View>
           )}
 
@@ -233,6 +224,8 @@ export default function StudentProfile() {
         {/* </View> */}
 
         <AppButton title="Logout" onPress={logout} variant="secondary" className="mt-5" />
+        </>
+        ) : null}
       </ScrollView>
     </View>
   );

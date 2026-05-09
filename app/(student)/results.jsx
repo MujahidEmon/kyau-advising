@@ -7,6 +7,7 @@ import FadeInView from "../../src/components/common/FadeInView";
 import PickerField from "../../src/components/common/PickerField";
 import PortalHeader from "../../src/components/common/PortalHeader";
 import SectionHeader from "../../src/components/common/SectionHeader";
+import { ScreenSkeleton } from "../../src/components/common/Skeleton";
 import ResultCard from "../../src/components/cards/ResultCard";
 import StatCard from "../../src/components/cards/StatCard";
 import { useAppTheme } from "../../src/context/AppThemeContext";
@@ -19,6 +20,7 @@ export default function StudentResults() {
   const [semester, setSemester] = useState("");
   const [cgpa, setCgpa] = useState("");
   const [courses, setCourses] = useState([{ name: "", credit: "" }]);
+  const [pageLoading, setPageLoading] = useState(true);
   const [loading, setLoading] = useState(false);
   const { colors } = useAppTheme();
 
@@ -27,7 +29,8 @@ export default function StudentResults() {
   useEffect(() => {
     getStudentResults()
       .then((data) => setResults(data.results || []))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setPageLoading(false));
   }, []);
 
   const handleUpload = async () => {
@@ -57,6 +60,9 @@ export default function StudentResults() {
       <PortalHeader compact />
       <ScrollView contentContainerClassName="px-4 pb-28 pt-5">
         <FadeInView>
+          {pageLoading ? <ScreenSkeleton cards={4} /> : null}
+          {!pageLoading ? (
+          <>
           <Text className={`mt-3 text-3xl font-bold ${colors.text}`}>Academic</Text>
           <Text className={`mt-1 text-sm ${colors.muted}`}>Semester results, running-semester courses, and average CGPA.</Text>
 
@@ -96,6 +102,8 @@ export default function StudentResults() {
             <AppButton title="Add Another Course" onPress={() => setCourses((current) => [...current, { name: "", credit: "" }])} variant="light" className="mb-3" />
             <AppButton title="Save Result" onPress={handleUpload} loading={loading} />
           </View>
+          </>
+          ) : null}
         </FadeInView>
       </ScrollView>
     </View>

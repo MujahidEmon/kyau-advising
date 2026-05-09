@@ -32,8 +32,8 @@ export function AppThemeProvider({ children }) {
         theme === "dark"
           ? {
               background: "bg-slate-900",
-              card: "bg-slate-800",
-              softCard: "bg-slate-700",
+              card: "bg-slate-800/95",
+              softCard: "bg-slate-700/80",
               text: "text-white",
               muted: "text-slate-300",
               border: "border-slate-700",
@@ -41,11 +41,11 @@ export function AppThemeProvider({ children }) {
             }
           : {
               background: "bg-slate-100",
-              card: "bg-white",
-              softCard: "bg-slate-50",
+              card: "bg-white/95",
+              softCard: "bg-white/70",
               text: "text-slate-950",
-              muted: "text-slate-600",
-              border: "border-slate-200",
+              muted: "text-slate-500",
+              border: "border-white/70",
               header: "bg-teal-800",
             },
       toggleTheme,

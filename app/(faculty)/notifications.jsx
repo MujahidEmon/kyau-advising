@@ -53,7 +53,7 @@ export default function FacultyNotifications() {
             <AppButton title="Approve Password Reset" onPress={() => handleApprove(request)} className="mt-4" />
           </View>
         ))}
-        {!loading && notices.length === 0 ? <StateMessage empty message="Admin notices for faculty members will appear here." /> : null}
+        {!loading && resetRequests.length === 0 && notices.length === 0 ? <StateMessage empty message="Admin notices and password approvals will appear here." /> : null}
         {notices.map((notice) => (
           <NoticeCard key={notice._id} notice={notice} />
         ))}

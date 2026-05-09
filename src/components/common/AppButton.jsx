@@ -10,9 +10,9 @@ export default function AppButton({
 }) {
   const { isDark } = useAppTheme();
   const styles = {
-    primary: "bg-teal-800",
+    primary: "bg-teal-700",
     secondary: isDark ? "bg-slate-700" : "bg-slate-900",
-    light: isDark ? "bg-slate-800 border border-slate-700" : "bg-white border border-slate-200",
+    light: isDark ? "bg-slate-800/80 border border-slate-700" : "bg-white/80 border border-white",
     danger: "bg-rose-600",
   };
 
@@ -22,15 +22,23 @@ export default function AppButton({
     <Pressable
       onPress={onPress}
       disabled={loading}
-      className={`min-h-12 items-center justify-center rounded-xl px-4 py-2 ${styles[variant]} ${className} ${
+      className={`min-h-12 items-center justify-center rounded-2xl px-4 py-2 ${styles[variant]} ${className} ${
         loading ? "opacity-70" : ""
       }`}
+      style={{
+        shadowColor: variant === "primary" ? "#0f766e" : "#0f172a",
+        shadowOpacity: variant === "light" ? 0.08 : 0.18,
+        shadowRadius: 14,
+        shadowOffset: { width: 0, height: 8 },
+        elevation: variant === "light" ? 1 : 4,
+      }}
     >
       {loading ? (
         <ActivityIndicator color={variant === "light" ? "#0f172a" : "#ffffff"} />
       ) : (
         <Text
-          className={`text-center text-sm font-semibold ${textStyles}`}
+          className={`text-center text-sm font-bold ${textStyles}`}
+          style={{ fontFamily: "Lato_700Bold" }}
           numberOfLines={2}
           adjustsFontSizeToFit
           minimumFontScale={0.85}

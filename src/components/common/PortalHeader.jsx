@@ -38,15 +38,25 @@ export default function PortalHeader({
 
   return (
     <SafeAreaView className={colors.header} style={{ backgroundColor: headerBackground }} edges={["top"]}>
-      <View className="px-4 pb-5 pt-2">
+      <View
+        className="mx-3 mt-2 rounded-b-3xl px-4 pb-5 pt-2"
+        style={{
+          backgroundColor: headerBackground,
+          shadowColor: "#0f172a",
+          shadowOpacity: 0.18,
+          shadowRadius: 18,
+          shadowOffset: { width: 0, height: 8 },
+          elevation: 6,
+        }}
+      >
         <View className="flex-row items-center justify-between">
           <View className="mr-3 flex-1 flex-row items-center" style={{ minWidth: 0 }}>
             <PortalLogo size={42} />
             <View className="ml-3 flex-1" style={{ minWidth: 0 }}>
-              <Text className="text-base font-bold text-white" style={{ flexShrink: 1 }}>
+              <Text className="text-base font-bold text-white" style={{ flexShrink: 1, fontFamily: "Lato_900Black" }}>
                 {title}
               </Text>
-              <Text className="text-xs text-white" style={{ flexShrink: 1 }}>
+              <Text className="text-xs text-white/90" style={{ flexShrink: 1 }}>
                 {subtitle}
               </Text>
             </View>
@@ -75,10 +85,10 @@ export default function PortalHeader({
           <View className="mt-5 flex-row items-center">
             <AvatarBadge initials={avatarInitials} photo={avatarPhoto} size="md" className="bg-amber-500" />
             <View className="ml-4 flex-1">
-              <Text className="text-xl font-bold text-white" style={{ flexShrink: 1 }}>
+              <Text className="text-xl font-bold text-white" style={{ flexShrink: 1, fontFamily: "Lato_900Black" }}>
                 {studentName}
               </Text>
-              <Text className="mt-1 text-sm text-white" style={{ flexShrink: 1 }}>
+              <Text className="mt-1 text-sm text-white/90" style={{ flexShrink: 1 }}>
                 {meta}
               </Text>
             </View>

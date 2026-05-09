@@ -8,6 +8,7 @@ import FadeInView from "../../src/components/common/FadeInView";
 import PickerField from "../../src/components/common/PickerField";
 import PortalHeader from "../../src/components/common/PortalHeader";
 import SectionHeader from "../../src/components/common/SectionHeader";
+import { ScreenSkeleton } from "../../src/components/common/Skeleton";
 import StatCard from "../../src/components/cards/StatCard";
 import { useAuth } from "../../src/context/AuthContext";
 import { useAppTheme } from "../../src/context/AppThemeContext";
@@ -18,6 +19,7 @@ export default function FacultyHome() {
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
   const [batch, setBatch] = useState("all");
+  const [pageLoading, setPageLoading] = useState(true);
   const [loading, setLoading] = useState(false);
   const { user } = useAuth();
   const { colors } = useAppTheme();
@@ -25,7 +27,8 @@ export default function FacultyHome() {
   useEffect(() => {
     getFacultyHome()
       .then(setHome)
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setPageLoading(false));
   }, []);
 
   const handlePublish = async () => {
@@ -58,6 +61,9 @@ export default function FacultyHome() {
       />
       <ScrollView contentContainerClassName="px-4 pb-28 pt-4">
         <FadeInView>
+          {pageLoading ? <ScreenSkeleton cards={3} header={false} /> : null}
+          {!pageLoading ? (
+          <>
           <View className="flex-row gap-3">
             <StatCard label="Meeting Requests" value={home.pendingMeetings} tone="amber" />
             <StatCard label="Students" value={home.studentCount} />
@@ -75,6 +81,8 @@ export default function FacultyHome() {
             <AppInput label="Message" value={message} onChangeText={setMessage} placeholder="Write notice details" multiline />
             <AppButton title="Publish Notice" onPress={handlePublish} loading={loading} />
           </View>
+          </>
+          ) : null}
         </FadeInView>
       </ScrollView>
     </View>

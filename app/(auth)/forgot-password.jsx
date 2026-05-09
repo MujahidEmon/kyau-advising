@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
-import { useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { requestPasswordReset, resetApprovedPassword } from "../../src/api/authApi";
 import AppButton from "../../src/components/common/AppButton";
@@ -15,6 +15,7 @@ const roles = [
 ];
 
 export default function ForgotPassword() {
+  const params = useLocalSearchParams();
   const [role, setRole] = useState("student");
   const [loginId, setLoginId] = useState("");
   const [note, setNote] = useState("");
@@ -27,6 +28,15 @@ export default function ForgotPassword() {
 
   const selectedRole = roles.find((item) => item.value === role);
 
+  useEffect(() => {
+    if (params.role === "faculty" || params.role === "student") {
+      setRole(params.role);
+    }
+    if (typeof params.loginId === "string") {
+      setLoginId(params.loginId);
+    }
+  }, [params.role, params.loginId]);
+
   const handleRequest = async () => {
     if (!loginId) {
       Alert.alert("Account ID required", `Please enter your ${selectedRole.hint.toLowerCase()}.`);
@@ -37,7 +47,6 @@ export default function ForgotPassword() {
       setLoading(true);
       await requestPasswordReset({ loginId, role, note });
       Alert.alert("Request sent", role === "student" ? "Your advisor can approve this request from the app." : "A super admin can approve this request from the app.");
-      setApprovedMode(true);
     } catch (error) {
       Alert.alert("Request failed", error.response?.data?.message || "Please check your account information.");
     } finally {
@@ -77,20 +86,22 @@ export default function ForgotPassword() {
     <Screen>
       <ScrollView contentContainerClassName="flex-grow justify-center px-6 py-8">
         <View className="mb-8 items-center">
-          <PortalLogo size={64} />
-          <Text className={`mt-5 text-3xl font-bold ${colors.text}`}>Password Help</Text>
-          <Text className={`mt-2 text-center text-sm ${colors.muted}`}>Request approval first. After approval, set your new password here.</Text>
+          <View className="rounded-3xl bg-white/80 p-4">
+            <PortalLogo size={62} />
+          </View>
+          <Text className={`mt-5 text-center text-3xl font-bold ${colors.text}`} style={{ fontFamily: "Lato_900Black" }}>Password Help</Text>
+          <Text className={`mt-2 text-center text-sm ${colors.muted}`}>Request approval first. You will get a push notification after approval, then set your new password here.</Text>
         </View>
 
-        <View className={`rounded-2xl p-5 ${colors.card}`} style={{ elevation: 3 }}>
-          <View className={`mb-6 flex-row rounded-2xl p-1 ${isDark ? "bg-slate-700" : "bg-slate-100"}`}>
+        <View className={`rounded-3xl border p-5 ${colors.border} ${colors.card}`} style={{ elevation: 3 }}>
+          <View className={`mb-6 flex-row rounded-3xl p-1 ${isDark ? "bg-slate-900" : "bg-slate-100"}`}>
             {roles.map((item) => (
               <Pressable
                 key={item.value}
                 onPress={() => setRole(item.value)}
-                className={`flex-1 items-center justify-center rounded-2xl py-3 ${role === item.value ? "bg-teal-800" : ""}`}
+                className={`flex-1 items-center justify-center rounded-3xl py-3 ${role === item.value ? "bg-white" : ""}`}
               >
-                <Text className={`text-center text-xs font-bold ${role === item.value ? "text-white" : colors.text}`}>
+                <Text className={`text-center text-xs font-bold ${role === item.value ? "text-teal-700" : colors.text}`} style={{ fontFamily: "Lato_700Bold" }}>
                   {item.label}
                 </Text>
               </Pressable>
@@ -144,8 +155,8 @@ export default function ForgotPassword() {
               </Pressable>
             </>
           ) : (
-            <Pressable onPress={() => setApprovedMode(true)} className="mt-4">
-              <Text className="text-center text-sm font-bold text-teal-700">Already approved? Set new password</Text>
+            <Pressable onPress={() => setApprovedMode(true)} className="mt-4 rounded-2xl bg-teal-50 px-4 py-3">
+              <Text className="text-center text-sm font-bold text-teal-700" style={{ fontFamily: "Lato_700Bold" }}>Already approved? Set new password</Text>
             </Pressable>
           )}
           <Pressable onPress={() => router.replace("/(auth)/login")} className="mt-5 flex-row items-center justify-center">

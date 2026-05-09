@@ -5,6 +5,7 @@ import AppButton from "../../src/components/common/AppButton";
 import AppInput from "../../src/components/common/AppInput";
 import PortalHeader from "../../src/components/common/PortalHeader";
 import SectionHeader from "../../src/components/common/SectionHeader";
+import { ScreenSkeleton } from "../../src/components/common/Skeleton";
 import { useAppTheme } from "../../src/context/AppThemeContext";
 import { demoFaculty } from "../../src/data/demoData";
 
@@ -13,6 +14,7 @@ export default function AdminFaculty() {
   const [resetRequests, setResetRequests] = useState([]);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({ name: "", facultyId: "", email: "", phone: "" });
+  const [pageLoading, setPageLoading] = useState(true);
   const [loading, setLoading] = useState(false);
   const { colors } = useAppTheme();
 
@@ -20,8 +22,7 @@ export default function AdminFaculty() {
   const loadResetRequests = () => getFacultyPasswordResetRequests().then((data) => setResetRequests(data.requests || [])).catch(() => {});
 
   useEffect(() => {
-    loadFaculties();
-    loadResetRequests();
+    Promise.all([loadFaculties(), loadResetRequests()]).finally(() => setPageLoading(false));
   }, []);
 
   const resetForm = () => {
@@ -75,6 +76,9 @@ export default function AdminFaculty() {
     <View className={`flex-1 ${colors.background}`}>
       <PortalHeader title="Modify Faculty" subtitle="Super Admin Portal" compact />
       <ScrollView contentContainerClassName="px-4 pb-28 pt-4">
+        {pageLoading ? <ScreenSkeleton cards={4} /> : null}
+        {!pageLoading ? (
+        <>
         {resetRequests.length ? (
           <View className={`mb-5 rounded-2xl p-5 ${colors.card}`} style={{ elevation: 3 }}>
             <SectionHeader title="Password Reset Requests" subtitle="Approve faculty requests before they set a new password" />
@@ -114,6 +118,8 @@ export default function AdminFaculty() {
             </View>
           ))}
         </View>
+        </>
+        ) : null}
       </ScrollView>
     </View>
   );

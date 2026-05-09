@@ -1,6 +1,7 @@
 const { ObjectId } = require("mongodb");
 const { getDB } = require("../config/db");
 const { hashPassword } = require("../utils/passwordUtils");
+const { sendPushToUsers } = require("../services/pushNotificationService");
 
 const createFaculty = async (req, res) => {
   const { name, facultyId, email, phone, photo } = req.body;
@@ -168,6 +169,21 @@ const publishAdminNotice = async (req, res) => {
   };
 
   await db.collection("notices").insertOne(notice);
+  const users =
+    audience === "faculty"
+      ? await db.collection("users").find({ role: "faculty", isActive: true }).project({ _id: 1 }).toArray()
+      : await db
+          .collection("students")
+          .find(batch === "all" ? {} : { batch })
+          .project({ userId: 1 })
+          .toArray();
+
+  await sendPushToUsers({
+    userIds: users.map((item) => item._id || item.userId),
+    title,
+    body: message,
+    data: { type: "notice", source: "admin", audience },
+  });
   res.status(201).json({ message: "Important notice published", notice });
 };
 
@@ -299,6 +315,14 @@ const approvePasswordResetRequest = async (req, res) => {
   if (!result.matchedCount) {
     return res.status(404).json({ message: "Reset request not found" });
   }
+
+  const request = await db.collection("passwordResetRequests").findOne({ _id: new ObjectId(req.params.id) });
+  await sendPushToUsers({
+    userIds: [request.userId],
+    title: "Password reset approved",
+    body: "You can now set a new password from Password Help.",
+    data: { type: "password_reset_approved" },
+  });
 
   res.json({ message: "Faculty member can now reset password from login screen" });
 };

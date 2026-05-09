@@ -1,5 +1,6 @@
 const { ObjectId } = require("mongodb");
 const { getDB } = require("../config/db");
+const { sendPushToUsers } = require("../services/pushNotificationService");
 
 const getFacultyHome = async (req, res) => {
   const db = getDB();
@@ -55,6 +56,22 @@ const publishNotice = async (req, res) => {
   };
 
   await db.collection("notices").insertOne(notice);
+  const assignments = await db.collection("advisorAssignments").find({ facultyUserId: req.user._id }).toArray();
+  const batches = batch === "all" ? assignments.map((item) => item.batch) : [batch];
+  const directAssignments = await db.collection("studentAdvisorAssignments").find({ facultyUserId: req.user._id }).toArray();
+  const directStudentIds = directAssignments.map((item) => item.studentUserId);
+  const students = await db
+    .collection("students")
+    .find({ $or: [{ batch: { $in: batches } }, { userId: { $in: directStudentIds } }] })
+    .project({ userId: 1 })
+    .toArray();
+
+  await sendPushToUsers({
+    userIds: students.map((student) => student.userId),
+    title,
+    body: message,
+    data: { type: "notice", source: "faculty" },
+  });
   res.status(201).json({ message: "Notice published successfully", notice });
 };
 
@@ -148,6 +165,14 @@ const approvePasswordResetRequest = async (req, res) => {
   if (!result.matchedCount) {
     return res.status(404).json({ message: "Reset request not found" });
   }
+
+  const request = await db.collection("passwordResetRequests").findOne({ _id: new ObjectId(req.params.id) });
+  await sendPushToUsers({
+    userIds: [request.userId],
+    title: "Password reset approved",
+    body: "You can now set a new password from Password Help.",
+    data: { type: "password_reset_approved" },
+  });
 
   res.json({ message: "Student can now reset password from login screen" });
 };

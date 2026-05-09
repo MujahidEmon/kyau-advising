@@ -8,6 +8,7 @@ import FadeInView from "../../src/components/common/FadeInView";
 import PortalHeader from "../../src/components/common/PortalHeader";
 import PickerField from "../../src/components/common/PickerField";
 import SectionHeader from "../../src/components/common/SectionHeader";
+import { ScreenSkeleton } from "../../src/components/common/Skeleton";
 import MeetingCard from "../../src/components/cards/MeetingCard";
 import { useAuth } from "../../src/context/AuthContext";
 import { useAppTheme } from "../../src/context/AppThemeContext";
@@ -20,6 +21,7 @@ export default function StudentHome() {
   const [reason, setReason] = useState("");
   const [requestedAt, setRequestedAt] = useState("");
   const [meetings, setMeetings] = useState([]);
+  const [pageLoading, setPageLoading] = useState(true);
   const [loading, setLoading] = useState(false);
   const { colors, isDark } = useAppTheme();
   const student = home.student || {};
@@ -39,12 +41,10 @@ export default function StudentHome() {
     .toUpperCase() || "ST";
 
   useEffect(() => {
-    getStudentHome()
-      .then(setHome)
-      .catch(() => {});
-    getStudentMeetings()
-      .then((data) => setMeetings(data.meetings || []))
-      .catch(() => {});
+    Promise.all([
+      getStudentHome().then(setHome).catch(() => {}),
+      getStudentMeetings().then((data) => setMeetings(data.meetings || [])).catch(() => {}),
+    ]).finally(() => setPageLoading(false));
   }, []);
 
   const handleMeeting = async () => {
@@ -78,6 +78,9 @@ export default function StudentHome() {
       />
       <ScrollView contentContainerClassName="px-4 pb-28 pt-4">
         <FadeInView>
+          {pageLoading ? <ScreenSkeleton cards={4} header={false} /> : null}
+          {!pageLoading ? (
+          <>
           <View className="flex-row gap-3">
             <View className={`flex-1 items-center rounded-2xl p-4 ${colors.card}`} style={{ elevation: 3 }}>
               <View className="h-20 w-20 items-center justify-center rounded-full border-4 border-teal-800">
@@ -147,6 +150,8 @@ export default function StudentHome() {
               meetings.slice(0, 3).map((meeting) => <MeetingCard key={meeting._id} meeting={meeting} />)
             )}
           </View>
+          </>
+          ) : null}
         </FadeInView>
       </ScrollView>
     </View>

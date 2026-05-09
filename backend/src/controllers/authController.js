@@ -1,6 +1,7 @@
 const { getDB } = require("../config/db");
 const generateToken = require("../utils/generateToken");
 const { comparePassword, hashPassword } = require("../utils/passwordUtils");
+const { sendPushToUsers } = require("../services/pushNotificationService");
 
 const login = async (req, res) => {
   const { loginId, password, role } = req.body;
@@ -122,6 +123,18 @@ const requestPasswordReset = async (req, res) => {
     note,
     status: "pending",
     createdAt: new Date(),
+  });
+
+  const adminIds =
+    role === "faculty"
+      ? (await db.collection("users").find({ role: "superAdmin", isActive: true }).project({ _id: 1 }).toArray()).map((admin) => admin._id)
+      : [];
+
+  await sendPushToUsers({
+    userIds: role === "student" ? [approverUserId] : adminIds,
+    title: "Password reset request",
+    body: `${user.name} requested password reset approval.`,
+    data: { type: "password_reset_request", role },
   });
 
   res.status(201).json({ message: role === "student" ? "Password reset request sent to advisor" : "Password reset request sent to admin" });

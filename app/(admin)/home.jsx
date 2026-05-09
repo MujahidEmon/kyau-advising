@@ -8,6 +8,7 @@ import FadeInView from "../../src/components/common/FadeInView";
 import PickerField from "../../src/components/common/PickerField";
 import PortalHeader from "../../src/components/common/PortalHeader";
 import SectionHeader from "../../src/components/common/SectionHeader";
+import { ScreenSkeleton } from "../../src/components/common/Skeleton";
 import StatCard from "../../src/components/cards/StatCard";
 import { useAuth } from "../../src/context/AuthContext";
 import { useAppTheme } from "../../src/context/AppThemeContext";
@@ -23,6 +24,7 @@ export default function AdminHome() {
   const [resultWindowOpen, setResultWindowOpen] = useState(false);
   const [courseWindowOpen, setCourseWindowOpen] = useState(false);
   const [totalCredits, setTotalCredits] = useState("150");
+  const [pageLoading, setPageLoading] = useState(true);
   const [loading, setLoading] = useState(false);
   const { user } = useAuth();
   const { colors } = useAppTheme();
@@ -33,7 +35,8 @@ export default function AdminHome() {
         const list = data.faculties || [];
         setFaculties(list);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setPageLoading(false));
   }, []);
 
   const handleNotice = async () => {
@@ -88,6 +91,9 @@ export default function AdminHome() {
       />
       <ScrollView contentContainerClassName="px-4 pb-28 pt-4">
         <FadeInView>
+          {pageLoading ? <ScreenSkeleton cards={4} header={false} /> : null}
+          {!pageLoading ? (
+          <>
           <View className="flex-row gap-3">
             <StatCard label="All Faculty" value={faculties.length} tone="slate" />
             <StatCard label="Role" value="Admin" />
@@ -139,6 +145,8 @@ export default function AdminHome() {
             />
             <AppButton title={courseWindowOpen ? "Close Course Upload" : "Open Course Upload"} onPress={toggleCourseWindow} variant={courseWindowOpen ? "danger" : "primary"} />
           </View>
+          </>
+          ) : null}
         </FadeInView>
       </ScrollView>
     </View>
