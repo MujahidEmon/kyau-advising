@@ -5,11 +5,10 @@ import PortalHeader from "../../src/components/common/PortalHeader";
 import NoticeCard from "../../src/components/cards/NoticeCard";
 import StateMessage from "../../src/components/common/StateMessage";
 import { useAppTheme } from "../../src/context/AppThemeContext";
-import { demoNotices } from "../../src/data/demoData";
 
 export default function StudentNotices() {
   const { colors } = useAppTheme();
-  const [notices, setNotices] = useState(demoNotices);
+  const [notices, setNotices] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

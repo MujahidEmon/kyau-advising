@@ -1,21 +1,43 @@
-import { useEffect, useMemo, useState } from "react";
-import { Alert, ScrollView, Text, View } from "react-native";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { Alert, FlatList, Text, View } from "react-native";
 import { createStudent, getStudents, promoteSemester, updateStudent, updateStudentAccess } from "../../src/api/adminApi";
 import AppButton from "../../src/components/common/AppButton";
 import AppInput from "../../src/components/common/AppInput";
 import PickerField from "../../src/components/common/PickerField";
 import PortalHeader from "../../src/components/common/PortalHeader";
 import SectionHeader from "../../src/components/common/SectionHeader";
+import { ScreenSkeleton } from "../../src/components/common/Skeleton";
 import { useAppTheme } from "../../src/context/AppThemeContext";
-import { demoStudents } from "../../src/data/demoData";
 import { batchOptions, semesterOptions } from "../../src/utils/pickerOptions";
 
+const StudentRow = memo(function StudentRow({ student, colors, onEdit, onAccess }) {
+  return (
+    <View className={`mb-3 rounded-2xl border p-4 ${colors.border} ${colors.card}`}>
+      <Text className={`text-base font-bold ${colors.text}`} numberOfLines={1}>
+        {student.name}
+      </Text>
+      <Text className={`mt-1 text-sm ${colors.muted}`} numberOfLines={1}>
+        {student.studentId} - {student.batch}
+      </Text>
+      <Text className={`mt-1 text-sm ${colors.muted}`} numberOfLines={1}>
+        {student.isPassed ? "Passed Student" : `${student.currentSemester || 1} Semester`}
+      </Text>
+      <View className="mt-4 flex-row gap-2">
+        <AppButton title="Edit" onPress={() => onEdit(student)} variant="light" className="flex-1" />
+        <AppButton title="Result" onPress={() => onAccess(student, true, false)} className="flex-1" />
+        <AppButton title="Course" onPress={() => onAccess(student, false, true)} variant="secondary" className="flex-1" />
+      </View>
+    </View>
+  );
+});
+
 export default function AdminStudents() {
-  const [students, setStudents] = useState(demoStudents);
+  const [students, setStudents] = useState([]);
   const [search, setSearch] = useState("");
   const [batch, setBatch] = useState("all");
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [form, setForm] = useState({ name: "", studentId: "", email: "", phone: "", batch: "CSE-14", currentSemester: "1st Semester" });
+  const [pageLoading, setPageLoading] = useState(true);
   const [loading, setLoading] = useState(false);
   const { colors } = useAppTheme();
 
@@ -28,7 +50,7 @@ export default function AdminStudents() {
   const loadStudents = () => getStudents({}).then((data) => setStudents(data.students || [])).catch(() => {});
 
   useEffect(() => {
-    loadStudents();
+    loadStudents().finally(() => setPageLoading(false));
   }, []);
 
   const resetForm = () => {
@@ -69,6 +91,18 @@ export default function AdminStudents() {
     }
   };
 
+  const handleEdit = useCallback((student) => {
+    setSelectedStudent(student);
+    setForm({
+      name: student.name || "",
+      studentId: student.studentId || "",
+      email: student.email || "",
+      phone: student.phone || "",
+      batch: student.batch || "CSE-14",
+      currentSemester: semesterOptions[Math.max(0, Number(student.currentSemester || 1) - 1)]?.value || "1st Semester",
+    });
+  }, []);
+
   const handlePromote = async () => {
     if (batch === "all") {
       Alert.alert("Select batch", "Please select a specific batch before semester promotion.");
@@ -83,10 +117,16 @@ export default function AdminStudents() {
     }
   };
 
-  return (
-    <View className={`flex-1 ${colors.background}`}>
-      <PortalHeader title="Modify Students" subtitle="Super Admin Portal" compact />
-      <ScrollView contentContainerClassName="px-4 pb-28 pt-4">
+  const renderStudent = useCallback(
+    ({ item }) => <StudentRow student={item} colors={colors} onEdit={handleEdit} onAccess={handleAccess} />,
+    [colors, handleEdit]
+  );
+
+  const listHeader = (
+    <>
+      {pageLoading ? <ScreenSkeleton cards={5} /> : null}
+      {!pageLoading ? (
+      <>
         <AppInput label="Search" value={search} onChangeText={setSearch} placeholder="Search by name or student ID" />
         <PickerField label="Batch" value={batch} onChange={setBatch} options={batchOptions} />
         <AppButton title="Promote Selected Batch" onPress={handlePromote} variant="secondary" className="mb-5" />
@@ -107,20 +147,29 @@ export default function AdminStudents() {
 
         <View className="mt-5">
           <SectionHeader title={`${filtered.length} Students`} subtitle="Open result/course upload for a specific student when they make mistakes" />
-          {filtered.map((student) => (
-            <View key={student._id} className={`mb-3 rounded-2xl border p-4 ${colors.border} ${colors.card}`}>
-              <Text className={`text-base font-bold ${colors.text}`}>{student.name}</Text>
-              <Text className={`mt-1 text-sm ${colors.muted}`}>{student.studentId} • {student.batch}</Text>
-              <Text className={`mt-1 text-sm ${colors.muted}`}>{student.isPassed ? "Passed Student" : `${student.currentSemester || 1} Semester`}</Text>
-              <View className="mt-4 flex-row gap-2">
-                <AppButton title="Edit" onPress={() => { setSelectedStudent(student); setForm({ name: student.name || "", studentId: student.studentId || "", email: student.email || "", phone: student.phone || "", batch: student.batch || "CSE-14", currentSemester: semesterOptions[Math.max(0, Number(student.currentSemester || 1) - 1)]?.value || "1st Semester" }); }} variant="light" className="flex-1" />
-                <AppButton title="Result" onPress={() => handleAccess(student, true, false)} className="flex-1" />
-                <AppButton title="Course" onPress={() => handleAccess(student, false, true)} variant="secondary" className="flex-1" />
-              </View>
-            </View>
-          ))}
         </View>
-      </ScrollView>
+      </>
+      ) : null}
+    </>
+  );
+
+  return (
+    <View className={`flex-1 ${colors.background}`}>
+      <PortalHeader title="Modify Students" subtitle="Super Admin Portal" compact />
+      <FlatList
+        data={pageLoading ? [] : filtered}
+        keyExtractor={(student) => student._id || student.userId || student.studentId}
+        renderItem={renderStudent}
+        ListHeaderComponent={listHeader}
+        ListEmptyComponent={!pageLoading ? <Text className={`px-4 pb-8 text-center text-sm ${colors.muted}`}>No students found.</Text> : null}
+        contentContainerClassName="px-4 pb-28 pt-4"
+        keyboardShouldPersistTaps="handled"
+        initialNumToRender={8}
+        maxToRenderPerBatch={8}
+        updateCellsBatchingPeriod={50}
+        windowSize={7}
+        removeClippedSubviews
+      />
     </View>
   );
 }

@@ -4,15 +4,16 @@ import { assignAdvisor, getFaculties, getStudents } from "../../src/api/adminApi
 import AppButton from "../../src/components/common/AppButton";
 import PortalHeader from "../../src/components/common/PortalHeader";
 import SectionHeader from "../../src/components/common/SectionHeader";
+import { ScreenSkeleton } from "../../src/components/common/Skeleton";
 import { useAppTheme } from "../../src/context/AppThemeContext";
-import { demoFaculty, demoStudents } from "../../src/data/demoData";
 
 export default function AdminAssign() {
-  const [faculties, setFaculties] = useState(demoFaculty);
-  const [students, setStudents] = useState(demoStudents);
+  const [faculties, setFaculties] = useState([]);
+  const [students, setStudents] = useState([]);
   const [selectedFaculty, setSelectedFaculty] = useState(null);
   const [selectedBatch, setSelectedBatch] = useState("all");
   const [selectedStudents, setSelectedStudents] = useState([]);
+  const [pageLoading, setPageLoading] = useState(true);
   const [loading, setLoading] = useState(false);
   const { colors, isDark } = useAppTheme();
 
@@ -20,8 +21,10 @@ export default function AdminAssign() {
   const filteredStudents = selectedBatch === "all" ? students : students.filter((student) => student.batch === selectedBatch);
 
   useEffect(() => {
-    getFaculties().then((data) => setFaculties(data.faculties || [])).catch(() => {});
-    getStudents({}).then((data) => setStudents(data.students || [])).catch(() => {});
+    Promise.all([
+      getFaculties().then((data) => setFaculties(data.faculties || [])).catch(() => {}),
+      getStudents({}).then((data) => setStudents(data.students || [])).catch(() => {}),
+    ]).finally(() => setPageLoading(false));
   }, []);
 
   const toggleStudent = (student) => {
@@ -51,6 +54,9 @@ export default function AdminAssign() {
     <View className={`flex-1 ${colors.background}`}>
       <PortalHeader title="Assign Advisor" subtitle="Super Admin Portal" compact />
       <ScrollView contentContainerClassName="px-4 pb-28 pt-4">
+        {pageLoading ? <ScreenSkeleton cards={5} /> : null}
+        {!pageLoading ? (
+        <>
         <SectionHeader title="Faculty Members" subtitle="Tap a faculty member to assign students" />
         {faculties.map((faculty) => (
           <Pressable
@@ -95,6 +101,8 @@ export default function AdminAssign() {
             })}
             <AppButton title="Assign Selected Students" onPress={handleAssign} loading={loading} />
           </View>
+        ) : null}
+        </>
         ) : null}
       </ScrollView>
     </View>

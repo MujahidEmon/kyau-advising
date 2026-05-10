@@ -27,7 +27,7 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
-  const { colors, isDark } = useAppTheme();
+  const { colors, isDark, toggleTheme } = useAppTheme();
 
   const selectedRole = roles.find((item) => item.value === role);
 
@@ -79,6 +79,16 @@ export default function Login() {
     <Screen>
       <ScrollView contentContainerClassName="flex-grow justify-center px-6 py-8">
         <FadeInView>
+          <View className="mb-4 flex-row justify-end">
+            <Pressable
+              onPress={toggleTheme}
+              className={`h-11 w-11 items-center justify-center rounded-full border ${colors.border} ${colors.card}`}
+              accessibilityRole="button"
+              accessibilityLabel="Switch theme"
+            >
+              <Ionicons name={isDark ? "sunny-outline" : "moon-outline"} size={21} color={isDark ? "#ffffff" : "#0f172a"} />
+            </Pressable>
+          </View>
           <View className="mb-7 items-center">
             <View
               className="items-center justify-center rounded-3xl bg-white/80 p-4"

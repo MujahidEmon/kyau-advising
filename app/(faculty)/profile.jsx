@@ -8,20 +8,21 @@ import AvatarBadge from "../../src/components/common/AvatarBadge";
 import InfoRow from "../../src/components/common/InfoRow";
 import PortalHeader from "../../src/components/common/PortalHeader";
 import SectionHeader from "../../src/components/common/SectionHeader";
+import { ScreenSkeleton } from "../../src/components/common/Skeleton";
 import { useAuth } from "../../src/context/AuthContext";
 import { useAppTheme } from "../../src/context/AppThemeContext";
-import { demoFaculty } from "../../src/data/demoData";
 
 export default function FacultyProfile() {
   const { user, logout } = useAuth();
   const { colors, isDark } = useAppTheme();
   const fallback = useMemo(
-    () => ({ ...demoFaculty[0], name: user?.name || demoFaculty[0].name, facultyId: user?.facultyId || demoFaculty[0].facultyId }),
+    () => ({ name: user?.name || "", facultyId: user?.facultyId || "" }),
     [user?.facultyId, user?.name]
   );
   const [profile, setProfile] = useState(fallback);
   const [form, setForm] = useState(fallback);
   const [editing, setEditing] = useState(false);
+  const [pageLoading, setPageLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -31,7 +32,8 @@ export default function FacultyProfile() {
         setProfile(nextProfile);
         setForm(nextProfile);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setPageLoading(false));
   }, [fallback]);
 
   const updateForm = (field, value) => {
@@ -71,6 +73,9 @@ export default function FacultyProfile() {
     <View className={`flex-1 ${colors.background}`}>
       <PortalHeader title="Profile" subtitle="Faculty Portal" compact />
       <ScrollView contentContainerClassName="px-4 pb-28 pt-4">
+        {pageLoading ? <ScreenSkeleton cards={4} /> : null}
+        {!pageLoading ? (
+        <>
         <View className="flex-row items-start justify-end">
           <Pressable
             onPress={() => setEditing((value) => !value)}
@@ -113,6 +118,8 @@ export default function FacultyProfile() {
         </View>
 
         <AppButton title="Logout" onPress={logout} variant="secondary" className="mt-5" />
+        </>
+        ) : null}
       </ScrollView>
     </View>
   );

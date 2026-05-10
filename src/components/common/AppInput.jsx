@@ -17,6 +17,8 @@ export default function AppInput({
 }) {
   const { colors, isDark } = useAppTheme();
   const inputBackground = isDark ? "bg-slate-800/80" : "bg-slate-100";
+  const inputTextColor = isDark ? "#ffffff" : "#020617";
+  const placeholderColor = isDark ? "#94a3b8" : "#64748b";
 
   return (
     <View className="mb-4">
@@ -42,11 +44,13 @@ export default function AppInput({
           keyboardType={keyboardType}
           multiline={multiline}
           autoFocus={autoFocus}
+          caretHidden={false}
           cursorColor="#0f766e"
+          selectionColor="#0f766e"
           textAlignVertical={multiline ? "top" : "center"}
           className={`flex-1 ${colors.text} ${icon ? "ml-3" : ""} ${multiline ? "min-h-24" : ""}`}
-          style={{ minWidth: 0, fontFamily: "Lato_400Regular" }}
-          placeholderTextColor={isDark ? "#94a3b8" : "#64748b"}
+          style={{ minWidth: 0, color: inputTextColor, fontFamily: "Lato_400Regular" }}
+          placeholderTextColor={placeholderColor}
         />
         {rightIcon ? (
           <Pressable

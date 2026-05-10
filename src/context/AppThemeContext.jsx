@@ -1,16 +1,20 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useColorScheme } from "react-native";
 
 const AppThemeContext = createContext(null);
 const themeKey = "kyau_theme";
 
 export function AppThemeProvider({ children }) {
-  const [theme, setTheme] = useState("light");
+  const systemScheme = useColorScheme();
+  const [theme, setTheme] = useState(systemScheme === "dark" ? "dark" : "light");
+  const [hasManualTheme, setHasManualTheme] = useState(false);
 
   useEffect(() => {
     const loadTheme = async () => {
       const savedTheme = await AsyncStorage.getItem(themeKey);
       if (savedTheme === "dark" || savedTheme === "light") {
+        setHasManualTheme(true);
         setTheme(savedTheme);
       }
     };
@@ -18,8 +22,15 @@ export function AppThemeProvider({ children }) {
     loadTheme();
   }, []);
 
+  useEffect(() => {
+    if (!hasManualTheme) {
+      setTheme(systemScheme === "dark" ? "dark" : "light");
+    }
+  }, [hasManualTheme, systemScheme]);
+
   const toggleTheme = useCallback(async () => {
     const nextTheme = theme === "dark" ? "light" : "dark";
+    setHasManualTheme(true);
     setTheme(nextTheme);
     await AsyncStorage.setItem(themeKey, nextTheme);
   }, [theme]);

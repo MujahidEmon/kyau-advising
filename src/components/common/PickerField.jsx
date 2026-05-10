@@ -22,7 +22,13 @@ export default function PickerField({
         onPress={() => setOpen(true)}
         className={`min-h-12 flex-row items-center justify-between rounded-xl border px-4 py-3 ${colors.border} ${isDark ? "bg-slate-700" : "bg-slate-100"}`}
       >
-        <Text className={`flex-1 pr-3 text-sm ${selected ? colors.text : colors.muted}`} numberOfLines={2}>
+        <Text
+          className={`flex-1 pr-3 text-sm ${selected ? colors.text : colors.muted}`}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.85}
+          style={{ minWidth: 0 }}
+        >
           {selected?.label || placeholder}
         </Text>
         <Ionicons name={icon} size={18} color={isDark ? "#cbd5e1" : "#475569"} />

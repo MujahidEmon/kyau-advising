@@ -7,10 +7,9 @@ import PortalHeader from "../../src/components/common/PortalHeader";
 import SectionHeader from "../../src/components/common/SectionHeader";
 import { ScreenSkeleton } from "../../src/components/common/Skeleton";
 import { useAppTheme } from "../../src/context/AppThemeContext";
-import { demoFaculty } from "../../src/data/demoData";
 
 export default function AdminFaculty() {
-  const [faculties, setFaculties] = useState(demoFaculty);
+  const [faculties, setFaculties] = useState([]);
   const [resetRequests, setResetRequests] = useState([]);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({ name: "", facultyId: "", email: "", phone: "" });

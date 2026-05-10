@@ -12,12 +12,11 @@ import { ScreenSkeleton } from "../../src/components/common/Skeleton";
 import MeetingCard from "../../src/components/cards/MeetingCard";
 import { useAuth } from "../../src/context/AuthContext";
 import { useAppTheme } from "../../src/context/AppThemeContext";
-import { demoAdvisor, demoNotices } from "../../src/data/demoData";
 import { nextDateOptions } from "../../src/utils/pickerOptions";
 
 export default function StudentHome() {
   const { user } = useAuth();
-  const [home, setHome] = useState({ student: null, advisor: demoAdvisor, notices: demoNotices, currentCgpa: 3.67 });
+  const [home, setHome] = useState({ student: null, advisor: null, notices: [], currentCgpa: 0 });
   const [reason, setReason] = useState("");
   const [requestedAt, setRequestedAt] = useState("");
   const [meetings, setMeetings] = useState([]);
@@ -25,11 +24,11 @@ export default function StudentHome() {
   const [loading, setLoading] = useState(false);
   const { colors, isDark } = useAppTheme();
   const student = home.student || {};
-  const advisor = home.advisor || demoAdvisor;
+  const advisor = home.advisor || {};
   const studentName = student.name || user?.name || "Student";
-  const studentId = student.studentId || user?.studentId || "0622220105101033";
-  const currentSemester = student.currentSemester || "4.2";
-  const creditsEarned = student.creditsEarned || 108;
+  const studentId = student.studentId || user?.studentId || "Student ID";
+  const currentSemester = student.currentSemester || "Not added";
+  const creditsEarned = student.creditsEarned || 0;
   const totalCredits = 140;
   const progress = Math.min(100, Number(((creditsEarned / totalCredits) * 100).toFixed(1)));
   const initials = studentName
@@ -72,7 +71,7 @@ export default function StudentHome() {
     <View className={`flex-1 ${colors.background}`}>
       <PortalHeader
         studentName={`Welcome back, ${studentName}`}
-        meta={`${studentId}  •  ${student.batch || "CSE-14"}  •  ${currentSemester} Semester`}
+        meta={`${studentId}  •  ${student.batch || "Batch not added"}  •  ${currentSemester} Semester`}
         initials={initials}
         photo={student.photo}
       />
@@ -117,10 +116,10 @@ export default function StudentHome() {
               <AvatarBadge initials={advisor.name?.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase() || "AD"} size="sm" className="bg-teal-800" />
               <View className="ml-4 mr-3 flex-1" style={{ minWidth: 0 }}>
                 <Text className={`text-base font-bold ${colors.text}`} style={{ flexShrink: 1 }}>
-                  {advisor.name}
+                  {advisor.name || "Advisor not assigned"}
                 </Text>
                 <Text className={`text-sm ${colors.muted}`} style={{ flexShrink: 1 }}>
-                  {advisor.designation || "Associate Professor"}
+                  {advisor.designation || "Designation not added"}
                 </Text>
                 <Text className={`text-sm ${colors.muted}`} style={{ flexShrink: 1 }}>
                   {advisor.department || "Computer Science & Engineering"}

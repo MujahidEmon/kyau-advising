@@ -18,7 +18,12 @@ export default function MeetingCard({ meeting, onApprove, onReject }) {
           <Text className={`text-base font-bold ${colors.text}`}>{meeting.studentName}</Text>
           <Text className={`text-sm ${colors.muted}`}>{meeting.studentId}</Text>
         </View>
-        <Text className="min-w-20 rounded-full bg-amber-50 px-3 py-1 text-center text-xs font-semibold text-amber-700">
+        <Text
+          className="min-w-20 rounded-full bg-amber-50 px-3 py-1 text-center text-xs font-semibold text-amber-700"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.85}
+        >
           {statusLabels[meeting.status] || meeting.status}
         </Text>
       </View>

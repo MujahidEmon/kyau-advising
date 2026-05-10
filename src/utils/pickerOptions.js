@@ -5,7 +5,7 @@ export const semesterOptions = Array.from({ length: 8 }, (_, index) => {
 });
 
 export const batchOptions = ["all", "CSE-14", "CSE-15", "CSE-16", "CSE-17", "CSE-18", "CSE-19", "CSE-20", "CSE-21", "CSE-22", "CSE-23", "CSE-24"].map((batch) => ({
-  label: batch === "all" ? "All Batches" : batch.replace("CSE-", "") + "th Batch",
+  label: batch === "all" ? "All Batches" : batch,
   value: batch,
 }));
 

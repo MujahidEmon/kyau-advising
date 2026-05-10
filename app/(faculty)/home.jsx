@@ -15,7 +15,7 @@ import { useAppTheme } from "../../src/context/AppThemeContext";
 import { batchOptions } from "../../src/utils/pickerOptions";
 
 export default function FacultyHome() {
-  const [home, setHome] = useState({ studentCount: 32, pendingMeetings: 4, batches: ["CSE-24"] });
+  const [home, setHome] = useState({ studentCount: 0, pendingMeetings: 0, batches: [] });
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
   const [batch, setBatch] = useState("all");

@@ -11,7 +11,6 @@ import SectionHeader from "../../src/components/common/SectionHeader";
 import { ScreenSkeleton } from "../../src/components/common/Skeleton";
 import ProfileInfoTile from "../../src/components/profile/ProfileInfoTile";
 import { useAuth } from "../../src/context/AuthContext";
-import { demoStudents } from "../../src/data/demoData";
 import { getStudentHome, getStudentProfile, updateStudentProfile } from "../../src/api/studentApi";
 import { useAppTheme } from "../../src/context/AppThemeContext";
 
@@ -19,9 +18,8 @@ export default function StudentProfile() {
   const { user, logout } = useAuth();
   const { colors, isDark } = useAppTheme();
   const [profile, setProfile] = useState({
-    ...demoStudents[0],
-    name: user?.name || demoStudents[0].name,
-    studentId: user?.studentId || demoStudents[0].studentId,
+    name: user?.name || "",
+    studentId: user?.studentId || "",
   });
   const [form, setForm] = useState(profile);
   const [advisor, setAdvisor] = useState(null);
@@ -34,9 +32,8 @@ export default function StudentProfile() {
       getStudentProfile()
         .then((data) => {
         const nextProfile = {
-          ...demoStudents[0],
-          name: user?.name || demoStudents[0].name,
-          studentId: user?.studentId || demoStudents[0].studentId,
+          name: user?.name || "",
+          studentId: user?.studentId || "",
           ...data.profile,
         };
         setProfile(nextProfile);
@@ -201,9 +198,9 @@ export default function StudentProfile() {
               <ProfileInfoTile icon="people-outline" label="Guardian Number" value={profile.guardianPhone} textClass={colors.text} mutedClass={colors.muted} color="#f3e8ff" iconColor="#9333ea" />
               <ProfileInfoTile icon="water-outline" label="Blood Group" value={profile.bloodGroup} textClass={colors.text} mutedClass={colors.muted} color="#ffe4e6" iconColor="#e11d48" />
               <ProfileInfoTile icon="school-outline" label="Department" value="Computer Science & Engineering" textClass={colors.text} mutedClass={colors.muted} color="#cffafe" iconColor="#0891b2" />
-              <ProfileInfoTile icon="book-outline" label="Batch" value={profile.batch || "Spring 2021"} textClass={colors.text} mutedClass={colors.muted} color="#ffedd5" iconColor="#f97316" />
-              <ProfileInfoTile icon="people-outline" label="Current Semester" value={`${profile.currentSemester || "8th"} Semester`} textClass={colors.text} mutedClass={colors.muted} color="#f3e8ff" iconColor="#9333ea" />
-              <ProfileInfoTile icon="school-outline" label="CGPA" value="3.67" textClass={colors.text} mutedClass={colors.muted} color="#ffe4e6" iconColor="#e11d48" />
+              <ProfileInfoTile icon="book-outline" label="Batch" value={profile.batch || "Not added"} textClass={colors.text} mutedClass={colors.muted} color="#ffedd5" iconColor="#f97316" />
+              <ProfileInfoTile icon="people-outline" label="Current Semester" value={`${profile.currentSemester || "Not added"} Semester`} textClass={colors.text} mutedClass={colors.muted} color="#f3e8ff" iconColor="#9333ea" />
+              <ProfileInfoTile icon="school-outline" label="CGPA" value={String(profile.currentCgpa || "Not added")} textClass={colors.text} mutedClass={colors.muted} color="#ffe4e6" iconColor="#e11d48" />
             </View>
           )}
 

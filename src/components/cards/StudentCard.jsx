@@ -10,7 +10,12 @@ export default function StudentCard({ student }) {
         <Text className={`flex-1 pr-3 text-base font-bold ${colors.text}`} style={{ flexShrink: 1 }}>
           {student.name}
         </Text>
-        <Text className="rounded-md bg-teal-50 px-2 py-1 text-xs font-semibold text-teal-700">
+        <Text
+          className="min-w-16 rounded-md bg-teal-50 px-2 py-1 text-center text-xs font-semibold text-teal-700"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+        >
           {student.batch}
         </Text>
       </View>

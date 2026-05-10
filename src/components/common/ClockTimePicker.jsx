@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useMemo, useState } from "react";
 import { useAppTheme } from "../../context/AppThemeContext";
 
@@ -32,8 +33,8 @@ export default function ClockTimePicker({ label, value, onChange }) {
       </Pressable>
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        <View className="flex-1 justify-end bg-black/40">
-          <View className={`rounded-t-3xl p-5 ${colors.card}`}>
+        <SafeAreaView className="flex-1 justify-end bg-black/40" edges={["bottom"]}>
+          <View className={`max-h-[92%] rounded-t-3xl p-5 ${colors.card}`}>
             <View className="mb-4 flex-row items-center justify-between">
               <Text className={`text-lg font-bold ${colors.text}`}>Select Meeting Time</Text>
               <Pressable onPress={() => setOpen(false)} className="h-10 w-10 items-center justify-center rounded-full">
@@ -41,6 +42,7 @@ export default function ClockTimePicker({ label, value, onChange }) {
               </Pressable>
             </View>
 
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="pb-2">
             <View className="items-center">
               <View className={`h-64 w-64 rounded-full border ${colors.border} ${isDark ? "bg-slate-800" : "bg-teal-50"}`}>
                 {hours.map((item, index) => {
@@ -90,8 +92,9 @@ export default function ClockTimePicker({ label, value, onChange }) {
             <Pressable onPress={saveTime} className="mt-4 rounded-2xl bg-teal-800 py-4">
               <Text className="text-center font-bold text-white">Set Time</Text>
             </Pressable>
+            </ScrollView>
           </View>
-        </View>
+        </SafeAreaView>
       </Modal>
     </View>
   );

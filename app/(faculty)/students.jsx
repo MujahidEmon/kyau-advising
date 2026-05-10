@@ -7,10 +7,9 @@ import SectionHeader from "../../src/components/common/SectionHeader";
 import { SkeletonCard } from "../../src/components/common/Skeleton";
 import StudentCard from "../../src/components/cards/StudentCard";
 import { useAppTheme } from "../../src/context/AppThemeContext";
-import { demoStudents } from "../../src/data/demoData";
 
 export default function FacultyStudents() {
-  const [students, setStudents] = useState(demoStudents);
+  const [students, setStudents] = useState([]);
   const [search, setSearch] = useState("");
   const [batch, setBatch] = useState("all");
   const [loading, setLoading] = useState(true);

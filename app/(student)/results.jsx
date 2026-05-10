@@ -11,12 +11,11 @@ import { ScreenSkeleton } from "../../src/components/common/Skeleton";
 import ResultCard from "../../src/components/cards/ResultCard";
 import StatCard from "../../src/components/cards/StatCard";
 import { useAppTheme } from "../../src/context/AppThemeContext";
-import { demoResults } from "../../src/data/demoData";
 import { calculateAverageCgpa } from "../../src/utils/calculateCgpa";
 import { semesterOptions } from "../../src/utils/pickerOptions";
 
 export default function StudentResults() {
-  const [results, setResults] = useState(demoResults);
+  const [results, setResults] = useState([]);
   const [semester, setSemester] = useState("");
   const [cgpa, setCgpa] = useState("");
   const [courses, setCourses] = useState([{ name: "", credit: "" }]);

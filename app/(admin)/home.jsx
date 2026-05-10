@@ -12,11 +12,10 @@ import { ScreenSkeleton } from "../../src/components/common/Skeleton";
 import StatCard from "../../src/components/cards/StatCard";
 import { useAuth } from "../../src/context/AuthContext";
 import { useAppTheme } from "../../src/context/AppThemeContext";
-import { demoFaculty } from "../../src/data/demoData";
 import { batchOptions, noticeAudienceOptions } from "../../src/utils/pickerOptions";
 
 export default function AdminHome() {
-  const [faculties, setFaculties] = useState(demoFaculty);
+  const [faculties, setFaculties] = useState([]);
   const [noticeTitle, setNoticeTitle] = useState("");
   const [noticeMessage, setNoticeMessage] = useState("");
   const [noticeAudience, setNoticeAudience] = useState("faculty");

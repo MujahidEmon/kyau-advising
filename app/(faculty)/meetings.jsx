@@ -5,23 +5,25 @@ import AppButton from "../../src/components/common/AppButton";
 import AppInput from "../../src/components/common/AppInput";
 import ClockTimePicker from "../../src/components/common/ClockTimePicker";
 import PortalHeader from "../../src/components/common/PortalHeader";
+import { ScreenSkeleton } from "../../src/components/common/Skeleton";
 import MeetingCard from "../../src/components/cards/MeetingCard";
 import { useAppTheme } from "../../src/context/AppThemeContext";
-import { demoMeetings } from "../../src/data/demoData";
 
 export default function FacultyMeetings() {
-  const [meetings, setMeetings] = useState(demoMeetings);
+  const [meetings, setMeetings] = useState([]);
   const [selectedMeeting, setSelectedMeeting] = useState(null);
   const [decision, setDecision] = useState("");
   const [meetingTime, setMeetingTime] = useState("");
   const [responseMessage, setResponseMessage] = useState("");
+  const [pageLoading, setPageLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const { colors } = useAppTheme();
 
   useEffect(() => {
     getFacultyMeetings()
       .then((data) => setMeetings(data.meetings || []))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setPageLoading(false));
   }, []);
 
   const openDecision = (meeting, status) => {
@@ -54,7 +56,8 @@ export default function FacultyMeetings() {
     <View className={`flex-1 ${colors.background}`}>
       <PortalHeader title="Meeting Requests" subtitle="Faculty Portal" compact />
       <ScrollView contentContainerClassName="px-4 pb-28 pt-4">
-        {meetings.map((meeting) => (
+        {pageLoading ? <ScreenSkeleton cards={4} /> : null}
+        {!pageLoading && meetings.map((meeting) => (
           <MeetingCard
             key={meeting._id}
             meeting={meeting}

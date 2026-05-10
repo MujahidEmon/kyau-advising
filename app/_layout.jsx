@@ -10,7 +10,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useState } from "react";
 import { Text, TextInput, View } from "react-native";
-import { AppThemeProvider } from "../src/context/AppThemeContext";
+import { AppThemeProvider, useAppTheme } from "../src/context/AppThemeContext";
 import { AuthProvider } from "../src/context/AuthContext";
 import PushNotificationBridge from "../src/components/notifications/PushNotificationBridge";
 import LaunchSplash from "../src/components/common/LaunchSplash";
@@ -21,6 +21,11 @@ Text.defaultProps = Text.defaultProps || {};
 Text.defaultProps.style = [{ fontFamily: "Lato_400Regular" }, Text.defaultProps.style];
 TextInput.defaultProps = TextInput.defaultProps || {};
 TextInput.defaultProps.style = [{ fontFamily: "Lato_400Regular" }, TextInput.defaultProps.style];
+
+function ThemedStatusBar() {
+  const { isDark } = useAppTheme();
+  return <StatusBar style={isDark ? "light" : "dark"} />;
+}
 
 export default function RootLayout() {
   const [showLaunchSplash, setShowLaunchSplash] = useState(true);
@@ -49,7 +54,7 @@ export default function RootLayout() {
       <AppThemeProvider>
         <AuthProvider>
           <PushNotificationBridge />
-          <StatusBar style="light" />
+          <ThemedStatusBar />
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="index" />
             <Stack.Screen name="(auth)" />
