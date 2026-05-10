@@ -81,7 +81,7 @@ const createStudent = async (req, res) => {
 
 const getFaculties = async (req, res) => {
   const db = getDB();
-  const faculties = await db.collection("users").find({ role: "faculty" }, { projection: { password: 0 } }).toArray();
+  const faculties = await db.collection("users").find({ role: "faculty", isActive: true }, { projection: { password: 0 } }).toArray();
   res.json({ faculties });
 };
 
@@ -148,6 +148,79 @@ const assignAdvisor = async (req, res) => {
   );
 
   res.json({ message: "Advisor assigned successfully" });
+};
+
+const getAdvisorAssignments = async (req, res) => {
+  const db = getDB();
+  const [faculties, students, batchAssignments, directAssignments] = await Promise.all([
+    db.collection("users").find({ role: "faculty", isActive: true }, { projection: { password: 0 } }).sort({ name: 1 }).toArray(),
+    db.collection("students").find({}).sort({ batch: 1, studentId: 1 }).toArray(),
+    db.collection("advisorAssignments").find({}).toArray(),
+    db.collection("studentAdvisorAssignments").find({}).toArray(),
+  ]);
+
+  const batchAdvisorMap = new Map(batchAssignments.map((item) => [item.batch, item.facultyUserId.toString()]));
+  const directAdvisorMap = new Map(directAssignments.map((item) => [item.studentUserId.toString(), item.facultyUserId.toString()]));
+  const facultyMap = new Map(faculties.map((faculty) => [faculty._id.toString(), faculty]));
+
+  const assignedStudents = students.map((student) => {
+    const userId = student.userId?.toString();
+    const directAdvisorId = directAdvisorMap.get(userId);
+    const batchAdvisorId = batchAdvisorMap.get(student.batch);
+    const advisorUserId = directAdvisorId || batchAdvisorId || null;
+    const advisor = advisorUserId ? facultyMap.get(advisorUserId) : null;
+
+    return {
+      ...student,
+      advisorUserId,
+      advisorName: advisor?.name || null,
+      advisorFacultyId: advisor?.facultyId || null,
+      assignmentType: directAdvisorId ? "student" : batchAdvisorId ? "batch" : "none",
+    };
+  });
+
+  res.json({ faculties, students: assignedStudents });
+};
+
+const replaceAdvisorStudents = async (req, res) => {
+  const { facultyUserId, studentUserIds = [] } = req.body;
+
+  if (!facultyUserId) {
+    return res.status(400).json({ message: "Faculty is required" });
+  }
+
+  const db = getDB();
+  const facultyObjectId = new ObjectId(facultyUserId);
+  const studentObjectIds = studentUserIds.map((id) => new ObjectId(id));
+
+  await db.collection("studentAdvisorAssignments").deleteMany({
+    $or: [
+      { facultyUserId: facultyObjectId },
+      ...(studentObjectIds.length ? [{ studentUserId: { $in: studentObjectIds } }] : []),
+    ],
+  });
+
+  if (studentObjectIds.length) {
+    await db.collection("studentAdvisorAssignments").bulkWrite(
+      studentObjectIds.map((studentUserId) => ({
+        updateOne: {
+          filter: { studentUserId },
+          update: {
+            $set: {
+              studentUserId,
+              facultyUserId: facultyObjectId,
+              updatedBy: req.user._id,
+              updatedAt: new Date(),
+            },
+            $setOnInsert: { createdAt: new Date() },
+          },
+          upsert: true,
+        },
+      }))
+    );
+  }
+
+  res.json({ message: "Advisor student list updated successfully" });
 };
 
 const publishAdminNotice = async (req, res) => {
@@ -357,6 +430,8 @@ module.exports = {
   getFaculties,
   getStudents,
   assignAdvisor,
+  getAdvisorAssignments,
+  replaceAdvisorStudents,
   publishAdminNotice,
   updateResultWindow,
   updateCourseWindow,

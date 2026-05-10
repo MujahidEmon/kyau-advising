@@ -25,6 +25,16 @@ export const assignAdvisor = async (payload) => {
   return data;
 };
 
+export const getAdvisorAssignments = async () => {
+  const { data } = await api.get("/admin/advisor-assignments");
+  return data;
+};
+
+export const replaceAdvisorStudents = async (payload) => {
+  const { data } = await api.patch("/admin/advisor-assignments/students", payload);
+  return data;
+};
+
 export const publishAdminNotice = async (payload) => {
   const { data } = await api.post("/admin/notices", payload);
   return data;

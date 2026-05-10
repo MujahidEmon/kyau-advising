@@ -5,6 +5,8 @@ const {
   getFaculties,
   getStudents,
   assignAdvisor,
+  getAdvisorAssignments,
+  replaceAdvisorStudents,
   publishAdminNotice,
   updateResultWindow,
   updateCourseWindow,
@@ -31,6 +33,8 @@ router.patch("/faculties/:id", updateFaculty);
 router.delete("/faculties/:id", removeFaculty);
 router.patch("/students/:id", updateStudent);
 router.post("/advisor-assignments", assignAdvisor);
+router.get("/advisor-assignments", getAdvisorAssignments);
+router.patch("/advisor-assignments/students", replaceAdvisorStudents);
 router.post("/notices", publishAdminNotice);
 router.patch("/result-upload-window", updateResultWindow);
 router.patch("/course-upload-window", updateCourseWindow);

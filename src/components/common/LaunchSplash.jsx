@@ -54,13 +54,13 @@ export default function LaunchSplash({ onFinish }) {
 
   return (
     <Animated.View
-      className="absolute inset-0 items-center justify-center bg-teal-800"
+      className="absolute inset-0 items-center justify-center bg-slate-50"
       style={{ opacity, zIndex: 999 }}
       pointerEvents="none"
     >
       <View className="items-center justify-center">
         <Animated.View
-          className="absolute rounded-full bg-amber-300"
+          className="absolute rounded-full bg-teal-100"
           style={{
             width: 190,
             height: 190,

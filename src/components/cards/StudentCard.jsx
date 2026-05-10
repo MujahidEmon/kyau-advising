@@ -12,7 +12,7 @@ export default function StudentCard({ student }) {
         </Text>
         <Text
           className="min-w-16 rounded-md bg-teal-50 px-2 py-1 text-center text-xs font-semibold text-teal-700"
-          numberOfLines={1}
+          numberOfLines={2}
           adjustsFontSizeToFit
           minimumFontScale={0.8}
         >

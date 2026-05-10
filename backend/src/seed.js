@@ -14,6 +14,19 @@ const seed = async () => {
   await db.collection("students").createIndex({ studentId: 1 }, { unique: true });
   await db.collection("faculties").createIndex({ facultyId: 1 }, { unique: true });
 
+  await Promise.all([
+    db.collection("users").deleteMany({ role: { $in: ["faculty", "student"] } }),
+    db.collection("students").deleteMany({}),
+    db.collection("faculties").deleteMany({}),
+    db.collection("advisorAssignments").deleteMany({}),
+    db.collection("studentAdvisorAssignments").deleteMany({}),
+    db.collection("results").deleteMany({}),
+    db.collection("notices").deleteMany({}),
+    db.collection("meetingRequests").deleteMany({}),
+    db.collection("studentAccess").deleteMany({}),
+    db.collection("passwordResetRequests").deleteMany({}),
+  ]);
+
   const adminPassword = await hashPassword("admin123");
   const facultyPassword = await hashPassword(process.env.FACULTY_STATIC_PASSWORD || "faculty123");
   const studentPassword = await hashPassword(process.env.STUDENT_STATIC_PASSWORD || "student123");
@@ -44,24 +57,6 @@ const seed = async () => {
       designation: "Associate Professor",
       department: "Computer Science & Engineering",
       assignedBatches: ["CSE-14"],
-    },
-    {
-      name: "Md. Tanvir Ahmed",
-      facultyId: "FAC-1002",
-      email: "tanvir@kyau.edu.bd",
-      phone: "01700000002",
-      designation: "Assistant Professor",
-      department: "Computer Science & Engineering",
-      assignedBatches: ["CSE-15"],
-    },
-    {
-      name: "Dr. Farhana Islam",
-      facultyId: "FAC-1003",
-      email: "farhana@kyau.edu.bd",
-      phone: "01700000003",
-      designation: "Professor",
-      department: "Computer Science & Engineering",
-      assignedBatches: ["CSE-13"],
     },
   ];
 
@@ -110,8 +105,6 @@ const seed = async () => {
   }
 
   const nusrat = await db.collection("users").findOne({ facultyId: "FAC-1001" });
-  const tanvir = await db.collection("users").findOne({ facultyId: "FAC-1002" });
-  const farhana = await db.collection("users").findOne({ facultyId: "FAC-1003" });
 
   const studentSeeds = [
     {
@@ -128,79 +121,7 @@ const seed = async () => {
       creditsEarned: 108,
       photo: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2w==",
     },
-    {
-      studentId: "0622220105101034",
-      batch: "CSE-14",
-      bloodGroup: "A+",
-      currentSemester: 4.2,
-      email: "rakib@student.kyau.edu.bd",
-      guardianPhone: "01900000002",
-      name: "Rakib Hasan",
-      phone: "01800000002",
-      creditsEarned: 106,
-    },
-    {
-      studentId: "0622220105101035",
-      batch: "CSE-14",
-      bloodGroup: "O+",
-      currentSemester: 4.2,
-      email: "mim@student.kyau.edu.bd",
-      guardianPhone: "01900000003",
-      name: "Mim Akter",
-      phone: "01800000003",
-      creditsEarned: 104,
-    },
-    {
-      studentId: "0622220105101036",
-      batch: "CSE-14",
-      bloodGroup: "AB+",
-      currentSemester: 4.1,
-      email: "sajid@student.kyau.edu.bd",
-      guardianPhone: "01900000004",
-      name: "Sajid Karim",
-      phone: "01800000004",
-      creditsEarned: 100,
-    },
-    {
-      studentId: "0622220105101037",
-      batch: "CSE-14",
-      bloodGroup: "B-",
-      currentSemester: 3.2,
-      email: "nadia@student.kyau.edu.bd",
-      guardianPhone: "01900000005",
-      name: "Nadia Sultana",
-      phone: "01800000005",
-      creditsEarned: 90,
-    },
   ];
-
-  const demoNames = [
-    "Ayesha Rahman", "Rakib Hasan", "Mim Akter", "Sajid Karim", "Nadia Sultana",
-    "Tanvir Islam", "Farhana Akter", "Mehedi Hasan", "Nusrat Jahan", "Sabbir Ahmed",
-    "Tahia Tabassum", "Arif Hossain", "Samia Noor", "Fahim Rahman", "Jannatul Ferdous",
-    "Rafi Chowdhury", "Mahiya Khan", "Imran Hossain", "Sadia Islam", "Mahmudul Hasan",
-    "Raisa Ahmed", "Nayeem Uddin", "Shaila Parvin", "Omar Faruk", "Tasnim Jahan",
-    "Khalid Hasan", "Rubaiya Sultana", "Shuvo Roy", "Mst. Lima Akter", "Hasibul Islam",
-    "Priya Das", "Ashikur Rahman", "Tahmid Alam", "Maliha Chowdhury", "Nahid Hasan",
-    "Rumana Akter", "Sakib Mahmud", "Faria Zaman", "Joy Sarker", "Sumaiya Afrin",
-  ];
-
-  ["CSE-14", "CSE-15", "CSE-16", "CSE-17", "CSE-18", "CSE-19", "CSE-20", "CSE-21", "CSE-22", "CSE-23", "CSE-24"].forEach((batch, batchIndex) => {
-    demoNames.forEach((name, index) => {
-      const serial = (batchIndex + 14) * 1000 + index + 1;
-      studentSeeds.push({
-        studentId: `06222201051${String(batchIndex + 14).padStart(2, "0")}${String(index + 1).padStart(3, "0")}`,
-        batch,
-        bloodGroup: ["A+", "B+", "O+", "AB+"][index % 4],
-        currentSemester: Math.max(1, 8 - batchIndex),
-        email: `${name.toLowerCase().replaceAll(" ", ".")}.${batch.toLowerCase()}@student.kyau.edu.bd`,
-        guardianPhone: `019${String(serial).padStart(8, "0")}`,
-        name,
-        phone: `018${String(serial).padStart(8, "0")}`,
-        creditsEarned: Math.max(0, 150 - batchIndex * 12),
-      });
-    });
-  });
 
   for (const student of studentSeeds) {
     const userSetOnInsert = {
@@ -259,8 +180,6 @@ const seed = async () => {
 
   const assignments = [
     { batch: "CSE-14", facultyUserId: nusrat._id },
-    { batch: "CSE-15", facultyUserId: tanvir._id },
-    { batch: "CSE-13", facultyUserId: farhana._id },
   ];
 
   for (const assignment of assignments) {

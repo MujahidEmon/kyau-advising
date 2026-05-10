@@ -86,7 +86,7 @@ export default function ForgotPassword() {
     <Screen>
       <ScrollView contentContainerClassName="flex-grow justify-center px-6 py-8">
         <View className="mb-8 items-center">
-          <View className="rounded-3xl bg-white/80 p-4">
+          <View className={`rounded-3xl p-4 ${isDark ? "bg-slate-800" : "bg-slate-200"}`}>
             <PortalLogo size={62} />
           </View>
           <Text className={`mt-5 text-center text-3xl font-bold ${colors.text}`} style={{ fontFamily: "Lato_900Black" }}>Password Help</Text>
@@ -99,7 +99,7 @@ export default function ForgotPassword() {
               <Pressable
                 key={item.value}
                 onPress={() => setRole(item.value)}
-                className={`flex-1 items-center justify-center rounded-3xl py-3 ${role === item.value ? "bg-white" : ""}`}
+                className={`flex-1 items-center justify-center rounded-3xl py-3 ${role === item.value ? (isDark ? "bg-slate-700" : "bg-slate-200") : ""}`}
               >
                 <Text className={`text-center text-xs font-bold ${role === item.value ? "text-teal-700" : colors.text}`} style={{ fontFamily: "Lato_700Bold" }}>
                   {item.label}
@@ -155,8 +155,8 @@ export default function ForgotPassword() {
               </Pressable>
             </>
           ) : (
-            <Pressable onPress={() => setApprovedMode(true)} className="mt-4 rounded-2xl bg-teal-50 px-4 py-3">
-              <Text className="text-center text-sm font-bold text-teal-700" style={{ fontFamily: "Lato_700Bold" }}>Already approved? Set new password</Text>
+            <Pressable onPress={() => setApprovedMode(true)} className={`mt-4 rounded-2xl px-4 py-3 ${isDark ? "bg-slate-700" : "bg-teal-100"}`}>
+              <Text className={`text-center text-sm font-bold ${isDark ? "text-teal-200" : "text-teal-700"}`} style={{ fontFamily: "Lato_700Bold" }}>Already approved? Set new password</Text>
             </Pressable>
           )}
           <Pressable onPress={() => router.replace("/(auth)/login")} className="mt-5 flex-row items-center justify-center">

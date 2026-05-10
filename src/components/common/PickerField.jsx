@@ -24,7 +24,7 @@ export default function PickerField({
       >
         <Text
           className={`flex-1 pr-3 text-sm ${selected ? colors.text : colors.muted}`}
-          numberOfLines={1}
+          numberOfLines={2}
           adjustsFontSizeToFit
           minimumFontScale={0.85}
           style={{ minWidth: 0 }}

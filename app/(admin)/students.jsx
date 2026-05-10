@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, FlatList, Text, View } from "react-native";
+import { Alert, FlatList, Modal, ScrollView, Text, View } from "react-native";
 import { createStudent, getStudents, promoteSemester, updateStudent, updateStudentAccess } from "../../src/api/adminApi";
 import AppButton from "../../src/components/common/AppButton";
 import AppInput from "../../src/components/common/AppInput";
@@ -13,13 +13,13 @@ import { batchOptions, semesterOptions } from "../../src/utils/pickerOptions";
 const StudentRow = memo(function StudentRow({ student, colors, onEdit, onAccess }) {
   return (
     <View className={`mb-3 rounded-2xl border p-4 ${colors.border} ${colors.card}`}>
-      <Text className={`text-base font-bold ${colors.text}`} numberOfLines={1}>
+      <Text className={`text-base font-bold ${colors.text}`} numberOfLines={2}>
         {student.name}
       </Text>
-      <Text className={`mt-1 text-sm ${colors.muted}`} numberOfLines={1}>
+      <Text className={`mt-1 text-sm ${colors.muted}`} numberOfLines={2}>
         {student.studentId} - {student.batch}
       </Text>
-      <Text className={`mt-1 text-sm ${colors.muted}`} numberOfLines={1}>
+      <Text className={`mt-1 text-sm ${colors.muted}`} numberOfLines={2}>
         {student.isPassed ? "Passed Student" : `${student.currentSemester || 1} Semester`}
       </Text>
       <View className="mt-4 flex-row gap-2">
@@ -37,6 +37,7 @@ export default function AdminStudents() {
   const [batch, setBatch] = useState("all");
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [form, setForm] = useState({ name: "", studentId: "", email: "", phone: "", batch: "CSE-14", currentSemester: "1st Semester" });
+  const [formOpen, setFormOpen] = useState(false);
   const [pageLoading, setPageLoading] = useState(true);
   const [loading, setLoading] = useState(false);
   const { colors } = useAppTheme();
@@ -56,6 +57,7 @@ export default function AdminStudents() {
   const resetForm = () => {
     setSelectedStudent(null);
     setForm({ name: "", studentId: "", email: "", phone: "", batch: "CSE-14", currentSemester: "1st Semester" });
+    setFormOpen(false);
   };
 
   const handleSave = async () => {
@@ -101,7 +103,14 @@ export default function AdminStudents() {
       batch: student.batch || "CSE-14",
       currentSemester: semesterOptions[Math.max(0, Number(student.currentSemester || 1) - 1)]?.value || "1st Semester",
     });
+    setFormOpen(true);
   }, []);
+
+  const handleAdd = () => {
+    setSelectedStudent(null);
+    setForm({ name: "", studentId: "", email: "", phone: "", batch: "CSE-14", currentSemester: "1st Semester" });
+    setFormOpen(true);
+  };
 
   const handlePromote = async () => {
     if (batch === "all") {
@@ -129,20 +138,9 @@ export default function AdminStudents() {
       <>
         <AppInput label="Search" value={search} onChangeText={setSearch} placeholder="Search by name or student ID" />
         <PickerField label="Batch" value={batch} onChange={setBatch} options={batchOptions} />
-        <AppButton title="Promote Selected Batch" onPress={handlePromote} variant="secondary" className="mb-5" />
-
-        <View className={`rounded-2xl p-6 ${colors.card}`} style={{ elevation: 3 }}>
-          <SectionHeader title={selectedStudent ? "Edit Student" : "Add Student"} />
-          <AppInput label="Name" value={form.name} onChangeText={(value) => setForm((current) => ({ ...current, name: value }))} placeholder="Student name" />
-          <AppInput label="Student ID" value={form.studentId} onChangeText={(value) => setForm((current) => ({ ...current, studentId: value }))} placeholder="0622220105101038" />
-          <AppInput label="Email" value={form.email} onChangeText={(value) => setForm((current) => ({ ...current, email: value }))} placeholder="student@kyau.edu.bd" keyboardType="email-address" />
-          <AppInput label="Phone" value={form.phone} onChangeText={(value) => setForm((current) => ({ ...current, phone: value }))} placeholder="01800000000" keyboardType="phone-pad" />
-          <PickerField label="Student Batch" value={form.batch} onChange={(value) => setForm((current) => ({ ...current, batch: value }))} options={batchOptions.filter((item) => item.value !== "all")} />
-          <PickerField label="Current Semester" value={form.currentSemester} onChange={(value) => setForm((current) => ({ ...current, currentSemester: value }))} options={semesterOptions} />
-          <View className="flex-row gap-3">
-            {selectedStudent ? <AppButton title="Cancel" onPress={resetForm} variant="light" className="flex-1" /> : null}
-            <AppButton title={selectedStudent ? "Update Student" : "Add Student"} onPress={handleSave} loading={loading} className="flex-1" />
-          </View>
+        <View className="mb-5 flex-row gap-3">
+          <AppButton title="Add Student" onPress={handleAdd} className="flex-1" />
+          <AppButton title="Promote Batch" onPress={handlePromote} variant="secondary" className="flex-1" />
         </View>
 
         <View className="mt-5">
@@ -170,6 +168,28 @@ export default function AdminStudents() {
         windowSize={7}
         removeClippedSubviews
       />
+      <Modal visible={formOpen} transparent animationType="slide" onRequestClose={resetForm}>
+        <View className="flex-1 justify-end bg-black/40">
+          <View className={`max-h-[88%] rounded-t-3xl p-5 ${colors.card}`}>
+            <View className="mb-3 flex-row items-center justify-between gap-3">
+              <Text className={`flex-1 text-lg font-bold ${colors.text}`}>{selectedStudent ? "Edit Student" : "Add Student"}</Text>
+              <AppButton title="Close" onPress={resetForm} variant="light" className="w-24" />
+            </View>
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+              <AppInput label="Name" value={form.name} onChangeText={(value) => setForm((current) => ({ ...current, name: value }))} placeholder="Student name" />
+              <AppInput label="Student ID" value={form.studentId} onChangeText={(value) => setForm((current) => ({ ...current, studentId: value }))} placeholder="0622220105101038" />
+              <AppInput label="Email" value={form.email} onChangeText={(value) => setForm((current) => ({ ...current, email: value }))} placeholder="student@kyau.edu.bd" keyboardType="email-address" />
+              <AppInput label="Phone" value={form.phone} onChangeText={(value) => setForm((current) => ({ ...current, phone: value }))} placeholder="01800000000" keyboardType="phone-pad" />
+              <PickerField label="Student Batch" value={form.batch} onChange={(value) => setForm((current) => ({ ...current, batch: value }))} options={batchOptions.filter((item) => item.value !== "all")} />
+              <PickerField label="Current Semester" value={form.currentSemester} onChange={(value) => setForm((current) => ({ ...current, currentSemester: value }))} options={semesterOptions} />
+              <View className="flex-row gap-3">
+                <AppButton title="Cancel" onPress={resetForm} variant="light" className="flex-1" />
+                <AppButton title={selectedStudent ? "Update Student" : "Add Student"} onPress={handleSave} loading={loading} className="flex-1" />
+              </View>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }

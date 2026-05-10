@@ -6,7 +6,11 @@ const getFacultyHome = async (req, res) => {
   const db = getDB();
   const assignments = await db.collection("advisorAssignments").find({ facultyUserId: req.user._id }).toArray();
   const batches = assignments.map((item) => item.batch);
-  const studentCount = await db.collection("students").countDocuments({ batch: { $in: batches } });
+  const directAssignments = await db.collection("studentAdvisorAssignments").find({ facultyUserId: req.user._id }).toArray();
+  const directStudentIds = directAssignments.map((item) => item.studentUserId);
+  const studentCount = await db.collection("students").countDocuments({
+    $or: [{ batch: { $in: batches } }, { userId: { $in: directStudentIds } }],
+  });
   const pendingMeetings = await db.collection("meetingRequests").countDocuments({
     facultyUserId: req.user._id,
     status: "pending",
@@ -22,17 +26,23 @@ const getAssignedStudents = async (req, res) => {
   const batches = assignments.map((item) => item.batch);
   const directAssignments = await db.collection("studentAdvisorAssignments").find({ facultyUserId: req.user._id }).toArray();
   const directStudentIds = directAssignments.map((item) => item.studentUserId);
-  const filter = batch
-    ? { batch }
-    : { $or: [{ batch: { $in: batches } }, { userId: { $in: directStudentIds } }] };
+  const assignedFilter = { $or: [{ batch: { $in: batches } }, { userId: { $in: directStudentIds } }] };
+  const filters = [assignedFilter];
 
-  if (search) {
-    filter.$or = [
-      { name: { $regex: search, $options: "i" } },
-      { studentId: { $regex: search, $options: "i" } },
-    ];
+  if (batch && batch !== "all") {
+    filters.push({ batch });
   }
 
+  if (search) {
+    filters.push({
+      $or: [
+        { name: { $regex: search, $options: "i" } },
+        { studentId: { $regex: search, $options: "i" } },
+      ],
+    });
+  }
+
+  const filter = { $and: filters };
   const students = await db.collection("students").find(filter).sort({ name: 1 }).toArray();
   res.json({ students, batches });
 };

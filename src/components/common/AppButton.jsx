@@ -12,7 +12,7 @@ export default function AppButton({
   const styles = {
     primary: "bg-teal-700",
     secondary: isDark ? "bg-slate-700" : "bg-slate-900",
-    light: isDark ? "bg-slate-800/80 border border-slate-700" : "bg-white/80 border border-white",
+    light: isDark ? "bg-slate-800/80 border border-slate-700" : "bg-slate-200 border border-slate-300",
     danger: "bg-rose-600",
   };
 
@@ -34,7 +34,7 @@ export default function AppButton({
       }}
     >
       {loading ? (
-        <ActivityIndicator color={variant === "light" ? "#0f172a" : "#ffffff"} />
+        <ActivityIndicator color={variant === "light" && !isDark ? "#0f172a" : "#ffffff"} />
       ) : (
         <Text
           className={`text-center text-sm font-bold ${textStyles}`}

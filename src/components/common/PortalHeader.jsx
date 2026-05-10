@@ -39,7 +39,7 @@ export default function PortalHeader({
   return (
     <SafeAreaView className={colors.header} style={{ backgroundColor: headerBackground }} edges={["top"]}>
       <View
-        className="mx-3 mt-2 rounded-b-3xl px-4 pb-5 pt-2"
+        className="mx-3 m-3 rounded-3xl px-4 pb-5 pt-2"
         style={{
           backgroundColor: headerBackground,
           shadowColor: "#0f172a",
@@ -49,7 +49,7 @@ export default function PortalHeader({
           elevation: 6,
         }}
       >
-        <View className="flex-row items-center justify-between">
+        <View className="flex-row  items-center justify-between">
           <View className="mr-3 flex-1 flex-row items-center" style={{ minWidth: 0 }}>
             <PortalLogo size={42} />
             <View className="ml-3 flex-1" style={{ minWidth: 0 }}>

@@ -33,9 +33,9 @@
           "image": "./assets/images/kyau-splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#0f766e",
+          "backgroundColor": "#f8fafc",
           "dark": {
-            "backgroundColor": "#020617"
+            "backgroundColor": "#f8fafc"
           }
         }
       ]

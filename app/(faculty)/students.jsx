@@ -54,7 +54,7 @@ export default function FacultyStudents() {
               <Pressable
                 key={item}
                 onPress={() => setBatch(item)}
-                className={`rounded-2xl px-4 py-3 ${batch === item ? "bg-teal-700" : isDark ? "border border-slate-700 bg-slate-800" : "border border-slate-200 bg-white"}`}
+                className={`rounded-2xl px-4 py-3 ${batch === item ? "bg-teal-700" : isDark ? "border border-slate-700 bg-slate-800" : "border border-slate-200 bg-slate-200"}`}
               >
                 <Text className={`text-sm font-semibold ${batch === item ? "text-white" : colors.muted}`}>
                   {item}

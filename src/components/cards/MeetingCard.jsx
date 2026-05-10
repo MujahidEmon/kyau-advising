@@ -20,7 +20,7 @@ export default function MeetingCard({ meeting, onApprove, onReject }) {
         </View>
         <Text
           className="min-w-20 rounded-full bg-amber-50 px-3 py-1 text-center text-xs font-semibold text-amber-700"
-          numberOfLines={1}
+          numberOfLines={2}
           adjustsFontSizeToFit
           minimumFontScale={0.85}
         >

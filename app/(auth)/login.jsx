@@ -38,7 +38,6 @@ export default function Login() {
         const data = JSON.parse(saved);
         setRole(data.role || "student");
         setLoginId(data.loginId || "");
-        setPassword(data.password || "");
         setRememberMe(true);
       })
       .catch(() => {});
@@ -53,8 +52,8 @@ export default function Login() {
     try {
       setLoading(true);
       const user = await login({ loginId, password, role });
-      if (rememberMe) {
-        await AsyncStorage.setItem(rememberedLoginKey, JSON.stringify({ loginId, password, role }));
+      if (rememberMe && role !== "superAdmin") {
+        await AsyncStorage.setItem(rememberedLoginKey, JSON.stringify({ loginId, role }));
       } else {
         await AsyncStorage.removeItem(rememberedLoginKey);
       }
@@ -77,7 +76,7 @@ export default function Login() {
 
   return (
     <Screen>
-      <ScrollView contentContainerClassName="flex-grow justify-center px-6 py-8">
+      <ScrollView contentContainerClassName={`flex-grow justify-center px-6 py-8 ${isDark ? "bg-slate-800" : "bg-slate-200"}`}>
         <FadeInView>
           <View className="mb-4 flex-row justify-end">
             <Pressable
@@ -91,7 +90,7 @@ export default function Login() {
           </View>
           <View className="mb-7 items-center">
             <View
-              className="items-center justify-center rounded-3xl bg-white/80 p-4"
+              className={`items-center justify-center rounded-3xl p-4 ${isDark ? "bg-slate-800" : "bg-slate-200"}`}
               style={{
                 shadowColor: "#0f172a",
                 shadowOpacity: 0.1,
@@ -129,7 +128,7 @@ export default function Login() {
                     key={item.value}
                     onPress={() => setRole(item.value)}
                     className={`flex-1 flex-row items-center justify-center rounded-3xl py-3 ${
-                      role === item.value ? "bg-white shadow" : ""
+                      role === item.value ? (isDark ? "bg-slate-700" : "bg-slate-200 shadow") : ""
                     }`}
                   >
                     <Ionicons name={icon} size={16} color={role === item.value ? "#0f766e" : isDark ? "#cbd5e1" : "#0f172a"} />
@@ -168,31 +167,27 @@ export default function Login() {
               rightIcon={showPassword ? "eye-off-outline" : "eye-outline"}
               onRightIconPress={() => setShowPassword((value) => !value)}
             />
-            <Pressable onPress={() => setRememberMe((value) => !value)} className="mb-4 flex-row items-center">
+            <Pressable
+              onPress={() => role !== "superAdmin" && setRememberMe((value) => !value)}
+              className={`mb-4 flex-row items-center ${role === "superAdmin" ? "opacity-60" : ""}`}
+            >
               <View className={`h-5 w-5 items-center justify-center rounded-md border ${rememberMe ? "border-teal-700 bg-teal-700" : colors.border}`}>
-                {rememberMe ? <Ionicons name="checkmark" size={15} color="#ffffff" /> : null}
+                {rememberMe && role !== "superAdmin" ? <Ionicons name="checkmark" size={15} color="#ffffff" /> : null}
               </View>
-              <Text className={`ml-2 text-sm font-semibold ${colors.text}`}>Remember me</Text>
+              <Text className={`ml-2 text-sm font-semibold ${colors.text}`}>{role === "superAdmin" ? "Admin password is never saved" : "Remember me"}</Text>
             </Pressable>
             <AppButton title={`Sign In as ${selectedRole.label}`} onPress={handleLogin} loading={loading} className="mt-1" />
             <Pressable
               onPress={() =>
                 router.push({
                   pathname: "/forgot-password",
-                  params: { role: role === "superAdmin" ? "faculty" : role, loginId },
+                  params: { role, loginId },
                 })
               }
               hitSlop={10}
             >
-              <Text className="mt-8 text-center text-sm font-semibold text-teal-800">Need password help?</Text>
+              <Text className={`mt-8 text-center text-sm font-semibold ${isDark ? "text-teal-300" : "text-teal-800"}`}>Need password help?</Text>
             </Pressable>
-          </View>
-
-          <View className={`mt-5 rounded-3xl border p-4 ${colors.border} ${colors.card}`}>
-            <Text className={`text-sm font-bold ${colors.text}`} style={{ fontFamily: "Lato_700Bold" }}>Demo seed accounts</Text>
-            <Text className={`mt-2 text-sm leading-5 ${colors.muted}`}>Admin: admin@kyau.edu.bd / admin123</Text>
-            <Text className={`text-sm leading-5 ${colors.muted}`}>Faculty: FAC-1001 / faculty123</Text>
-            <Text className={`text-sm leading-5 ${colors.muted}`}>Student: 0622220105101033 / student123</Text>
           </View>
 
           <Text className={`mt-7 text-center text-xs ${colors.muted}`}>© 2026 Khwaja Yunus Ali University</Text>
