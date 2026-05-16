@@ -285,14 +285,38 @@ JWT_SECRET=your_secret_key
 
 # Screenshots
 
-Add your application screenshots here.
+## Login
 
-```md
-![Login](./screenshots/login.jpeg)
-![Admin Dashboard](./screenshots/admin1.jpeg)
-![Faculty Dashboard](./screenshots/fac1.jpeg)
-![Student Dashboard](./screenshots/std1.jpeg)
-```
+<img src="./screenshots/login.jpeg" alt="Login Screen" width="260" />
+
+## Admin Screens
+
+<p>
+  <img src="./screenshots/admin1.jpeg" alt="Admin Dashboard" width="260" />
+  <img src="./screenshots/admin2.jpeg" alt="Admin Students" width="260" />
+  <img src="./screenshots/admin3.jpeg" alt="Admin Faculty" width="260" />
+  <img src="./screenshots/admin4.jpeg" alt="Admin Assign Advisor" width="260" />
+  <img src="./screenshots/admin5.jpeg" alt="Admin Settings" width="260" />
+</p>
+
+## Faculty Screens
+
+<p>
+  <img src="./screenshots/fac1.jpeg" alt="Faculty Dashboard" width="260" />
+  <img src="./screenshots/fac2.jpeg" alt="Faculty Students" width="260" />
+  <img src="./screenshots/fac3.jpeg" alt="Faculty Profile" width="260" />
+</p>
+
+## Student Screens
+
+<p>
+  <img src="./screenshots/std1.jpeg" alt="Student Dashboard" width="260" />
+  <img src="./screenshots/std2.jpeg" alt="Student Advisor" width="260" />
+  <img src="./screenshots/std3.jpeg" alt="Student Notices" width="260" />
+  <img src="./screenshots/std4.jpeg" alt="Student Results" width="260" />
+  <img src="./screenshots/std5.jpeg" alt="Student Meeting Request" width="260" />
+  <img src="./screenshots/std6.jpeg" alt="Student Profile" width="260" />
+</p>
 
 ---
 
