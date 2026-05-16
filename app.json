@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "kyau-advising",
+    "name": "KYAU Advising",
     "slug": "kyau-advising",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -12,12 +12,13 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.kyau.advising",
       "adaptiveIcon": {
         "backgroundColor": "#0f766e",
         "foregroundImage": "./assets/images/kyau-launch-icon.png",
         "monochromeImage": "./assets/images/kyau-launch-icon.png"
       },
-      "edgeToEdgeEnabled": true,
+      "edgeToEdgeEnabled": false,
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -42,6 +43,13 @@
     ],
     "experiments": {
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "b2072133-6771-44d0-b6af-1e911fa460f8"
+      }
+    },
+    "owner": "mujahidemon"
   }
 }

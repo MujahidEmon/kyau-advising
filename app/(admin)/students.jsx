@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import { Alert, FlatList, Modal, ScrollView, Text, View } from "react-native";
 import { createStudent, getStudents, promoteSemester, updateStudent, updateStudentAccess } from "../../src/api/adminApi";
 import AppButton from "../../src/components/common/AppButton";
@@ -8,6 +8,7 @@ import PortalHeader from "../../src/components/common/PortalHeader";
 import SectionHeader from "../../src/components/common/SectionHeader";
 import { ScreenSkeleton } from "../../src/components/common/Skeleton";
 import { useAppTheme } from "../../src/context/AppThemeContext";
+import useAutoRefresh from "../../src/hooks/useAutoRefresh";
 import { batchOptions, semesterOptions } from "../../src/utils/pickerOptions";
 
 const StudentRow = memo(function StudentRow({ student, colors, onEdit, onAccess }) {
@@ -48,11 +49,14 @@ export default function AdminStudents() {
     return matchesBatch && text.includes(search.toLowerCase());
   }), [batch, search, students]);
 
-  const loadStudents = () => getStudents({}).then((data) => setStudents(data.students || [])).catch(() => {});
-
-  useEffect(() => {
-    loadStudents().finally(() => setPageLoading(false));
+  const loadStudents = useCallback(() => {
+    return getStudents({})
+      .then((data) => setStudents(data.students || []))
+      .catch(() => {})
+      .finally(() => setPageLoading(false));
   }, []);
+
+  useAutoRefresh(loadStudents);
 
   const resetForm = () => {
     setSelectedStudent(null);

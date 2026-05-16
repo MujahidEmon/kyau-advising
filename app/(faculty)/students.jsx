@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { FlatList, Pressable, ScrollView, Text, View } from "react-native";
 import { getAssignedStudents } from "../../src/api/facultyApi";
 import AppInput from "../../src/components/common/AppInput";
@@ -7,6 +7,7 @@ import SectionHeader from "../../src/components/common/SectionHeader";
 import { SkeletonCard } from "../../src/components/common/Skeleton";
 import StudentCard from "../../src/components/cards/StudentCard";
 import { useAppTheme } from "../../src/context/AppThemeContext";
+import useAutoRefresh from "../../src/hooks/useAutoRefresh";
 
 export default function FacultyStudents() {
   const [students, setStudents] = useState([]);
@@ -17,12 +18,14 @@ export default function FacultyStudents() {
 
   const batches = useMemo(() => ["all", ...new Set(students.map((student) => student.batch))], [students]);
 
-  useEffect(() => {
-    getAssignedStudents({})
+  const loadStudents = useCallback(() => {
+    return getAssignedStudents({})
       .then((data) => setStudents(data.students || []))
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
+
+  useAutoRefresh(loadStudents);
 
   const filteredStudents = useMemo(() => students.filter((student) => {
     const matchesSearch =

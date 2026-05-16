@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Alert, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { assignAdvisor, getAdvisorAssignments, getFaculties, getStudents, replaceAdvisorStudents } from "../../src/api/adminApi";
 import AppButton from "../../src/components/common/AppButton";
@@ -7,6 +7,7 @@ import PortalHeader from "../../src/components/common/PortalHeader";
 import SectionHeader from "../../src/components/common/SectionHeader";
 import { ScreenSkeleton } from "../../src/components/common/Skeleton";
 import { useAppTheme } from "../../src/context/AppThemeContext";
+import useAutoRefresh from "../../src/hooks/useAutoRefresh";
 
 export default function AdminAssign() {
   const [faculties, setFaculties] = useState([]);
@@ -51,12 +52,11 @@ export default function AdminAssign() {
           advisorFacultyId: null,
           assignmentType: "none",
         })));
-      });
+      })
+      .finally(() => setPageLoading(false));
   }, []);
 
-  useEffect(() => {
-    loadAssignments().finally(() => setPageLoading(false));
-  }, [loadAssignments]);
+  useAutoRefresh(loadAssignments);
 
   const getStudentUserId = (student) => student.userId || student.studentUserId || student._id;
 
